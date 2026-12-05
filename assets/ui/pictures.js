@@ -1,27 +1,44 @@
 /* home_* = the Bingo main-menu photos (4:3, made by image-kit/make_home.py). The rest is made by image-kit/make_images.py: transparent pictures that replace the demo icons (dark theme). */
 (window.App = window.App || {}).pictures = {
-  "home_recipe": "assets/home/recipe.webp",
-  "home_airfryer": "assets/home/airfryer.webp",
-  "home_steam": "assets/home/steam.webp",
-  "home_defrost": "assets/home/defrost.webp",
-  "home_multistep": "assets/home/multistep.webp",
-  "home_favorite": "assets/home/favorite.webp",
-  "home_manual": "assets/home/manual.webp",
-  "home_bg": "assets/home/bg.webp",
+  "af_fish": "assets/ui/af_fish.webp",
+  "af_fries": "assets/ui/af_fries.webp",
+  "af_nuggets": "assets/ui/af_nuggets.webp",
+  "af_pizza": "assets/ui/af_pizza.webp",
+  "af_veg": "assets/ui/af_veg.webp",
+  "af_wings": "assets/ui/af_wings.webp",
   "chef": "assets/ui/chef.webp",
+  "df_bread": "assets/ui/df_bread.webp",
+  "df_cake": "assets/ui/df_cake.webp",
+  "df_fish": "assets/ui/df_fish.webp",
+  "df_meat": "assets/ui/df_meat.webp",
+  "df_poultry": "assets/ui/df_poultry.webp",
+  "home_airfryer": "assets/home/airfryer.webp",
+  "home_bg": "assets/home/bg.webp",
   "home_cook": "assets/ui/home_cook.webp",
+  "home_defrost": "assets/home/defrost.webp",
+  "home_favorite": "assets/home/favorite.webp",
   "home_lamp_off": "assets/ui/home_lamp_off.webp",
   "home_lamp_on": "assets/ui/home_lamp_on.webp",
+  "home_manual": "assets/home/manual.webp",
+  "home_multistep": "assets/home/multistep.webp",
   "home_practical": "assets/ui/home_practical.webp",
+  "home_recipe": "assets/home/recipe.webp",
   "home_recipes": "assets/ui/home_recipes.webp",
   "home_resume": "assets/ui/home_resume.webp",
   "home_settings": "assets/ui/home_settings.webp",
+  "home_steam": "assets/home/steam.webp",
+  "ic_delay": "assets/ui/ic_delay.webp",
+  "ic_heart": "assets/ui/ic_heart.webp",
   "ic_home": "assets/ui/ic_home.webp",
+  "ic_play": "assets/ui/ic_play.webp",
   "ic_plus": "assets/ui/ic_plus.webp",
   "ic_save": "assets/ui/ic_save.webp",
+  "ic_steam": "assets/ui/ic_steam.webp",
   "ic_stop": "assets/ui/ic_stop.webp",
   "ic_temp": "assets/ui/ic_temp.webp",
   "ic_time": "assets/ui/ic_time.webp",
+  "ic_water": "assets/ui/ic_water.webp",
+  "mode_airfry": "assets/ui/mode_airfry.webp",
   "mode_bottom": "assets/ui/mode_bottom.webp",
   "mode_conv": "assets/ui/mode_conv.webp",
   "mode_defrost": "assets/ui/mode_defrost.webp",
@@ -30,6 +47,8 @@
   "mode_grillfan": "assets/ui/mode_grillfan.webp",
   "mode_pizza": "assets/ui/mode_pizza.webp",
   "mode_spit": "assets/ui/mode_spit.webp",
+  "mode_steam": "assets/ui/mode_steam.webp",
+  "mode_steamfan": "assets/ui/mode_steamfan.webp",
   "mode_top": "assets/ui/mode_top.webp",
   "pr_defrost": "assets/ui/pr_defrost.webp",
   "pr_dough": "assets/ui/pr_dough.webp",
@@ -43,36 +62,65 @@
   "rec_lasagna": "assets/ui/rec_lasagna.webp",
   "rec_pizza": "assets/ui/rec_pizza.webp",
   "rec_veg": "assets/ui/rec_veg.webp",
+  "set_bright": "assets/ui/set_bright.webp",
+  "set_clock": "assets/ui/set_clock.webp",
+  "set_date": "assets/ui/set_date.webp",
+  "set_descale": "assets/ui/set_descale.webp",
+  "set_lang": "assets/ui/set_lang.webp",
+  "set_lock": "assets/ui/set_lock.webp",
+  "set_reset": "assets/ui/set_reset.webp",
+  "set_sound": "assets/ui/set_sound.webp",
+  "set_unit": "assets/ui/set_unit.webp",
+  "st_dough": "assets/ui/st_dough.webp",
+  "st_eggs": "assets/ui/st_eggs.webp",
+  "st_fish": "assets/ui/st_fish.webp",
+  "st_reheat": "assets/ui/st_reheat.webp",
+  "st_rice": "assets/ui/st_rice.webp",
+  "st_veg": "assets/ui/st_veg.webp",
   "warn": "assets/ui/warn.webp"
 };
 /* Pictures with a turning fan: two layers; centre (x, y) and size of the fan in % of the picture. */
 window.App.fans = {
+  "mode_airfry": {
+    "base": "assets/ui/mode_airfry_base.webp",
+    "blades": "assets/ui/mode_airfry_blades.webp",
+    "x": 50.0,
+    "y": 50.0,
+    "size": 22.266
+  },
   "mode_defrost": {
     "base": "assets/ui/mode_defrost_base.webp",
     "blades": "assets/ui/mode_defrost_blades.webp",
     "x": 50.0,
-    "y": 50.057,
-    "size": 30.187
+    "y": 50.0,
+    "size": 22.266
   },
   "mode_fan": {
     "base": "assets/ui/mode_fan_base.webp",
     "blades": "assets/ui/mode_fan_blades.webp",
     "x": 50.0,
-    "y": 50.054,
-    "size": 35.18
+    "y": 50.0,
+    "size": 22.266
   },
   "mode_grillfan": {
     "base": "assets/ui/mode_grillfan_base.webp",
     "blades": "assets/ui/mode_grillfan_blades.webp",
     "x": 50.0,
-    "y": 50.054,
-    "size": 32.433
+    "y": 50.0,
+    "size": 22.266
   },
   "mode_pizza": {
     "base": "assets/ui/mode_pizza_base.webp",
     "blades": "assets/ui/mode_pizza_blades.webp",
     "x": 50.0,
-    "y": 50.057,
-    "size": 27.463
+    "y": 50.0,
+    "size": 22.266
+  },
+  "mode_steamfan": {
+    "base": "assets/ui/mode_steamfan_base.webp",
+    "blades": "assets/ui/mode_steamfan_blades.webp",
+    "x": 50.0,
+    "y": 50.0,
+    "size": 22.266
   }
 };

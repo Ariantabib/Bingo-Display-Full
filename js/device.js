@@ -1,4 +1,4 @@
-/* The oven's control panel: black glass with the 9 × 6 cm touch TFT set into it.
+/* The 9 × 6 cm Bingo touch TFT, shown on its own (no panel around it).
    Mouse = finger: click = touch, drag = swipe, wheel = scroll. Keyboard: arrows, Enter, Esc = back. */
 (function () {
   const A = window.App;
@@ -40,14 +40,7 @@
   D.init = function (m) {
     mount = m;
     mount.innerHTML = `
-      <div class="stage">
-        <div class="panel">
-          <div class="pn-trim"></div>
-          <div class="pn-screen"><div class="screen"><div id="display"></div></div><div class="glass"></div></div>
-          <img class="pn-logo" src="assets/brand-logo.webp" alt="">
-          <span class="pn-led"></span>
-        </div>
-      </div>`;
+      <div class="stage"><div class="pn-screen"><div class="screen"><div id="display"></div></div></div></div>`;
     stage = mount.querySelector('.stage');
     screen = mount.querySelector('.screen');
     disp = mount.querySelector('#display');
@@ -70,19 +63,13 @@
     if (fav && icon !== skinFav) fav.href = skinFav = icon;
   };
 
-  /* Fit the panel (or, in full screen, the bare screen) into the available space. */
+  /* Fit the display into the available space. */
   D.resize = function () {
     if (!mount) return;
     const w = mount.clientWidth, h = mount.clientHeight;
     const full = document.body.classList.contains('full');
-    let sw; // screen width in CSS px
-    if (full) sw = Math.min(w, (h * 3) / 2);
-    else {
-      const bare = h < 420 || w < 560; // phones: drop most of the glass, the screen gets the room
-      mount.classList.toggle('bare', bare);
-      const pw = bare ? 1.06 : 1.32, ph = bare ? 0.7 : 0.94; // panel size relative to the screen width
-      sw = Math.max(240, Math.min((w * 0.96) / pw, (h * 0.94) / ph, 1100));
-    }
+    // only the 3:2 display is shown: as large as fits, with a small margin (none in full screen)
+    const sw = full ? Math.min(w, (h * 3) / 2) : Math.max(240, Math.min(w * 0.95, ((h * 0.92) * 3) / 2, 1280));
     mount.style.setProperty('--sw', sw + 'px');
     D.scale = sw / 720;
     disp.style.transform = `scale(${D.scale})`;

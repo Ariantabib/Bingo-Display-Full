@@ -32,7 +32,7 @@
     lamp: '<path d="M12 3a6 6 0 0 1 3.6 10.8V16H8.4v-2.2A6 6 0 0 1 12 3z"/><path d="M9.5 19h5M10.5 21.5h3"/>',
     timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5M12 2.8V6M18.2 6.6l1.3-1.3"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><path d="M12 14.5v2.2"/>',
-    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     power: '<path d="M12 3v8M6.4 6.6a8 8 0 1 0 11.2 0"/>',
     heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20z"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
@@ -87,6 +87,7 @@
     E.view = v;
     v.el.classList.add('scr', 'scr-' + node.type);
     if (dir !== 'none') v.el.classList.add(dir === 'back' ? 'enter-back' : 'enter-fwd');
+    else if (old.length) v.el.classList.add('still'); // same screen drawn again: no entrance animations
     layer.appendChild(v.el);
     old.forEach((o) => {
       if (dir === 'none') o.remove();
@@ -102,6 +103,7 @@
   S.toast = function (msg) {
     if (!toastEl) return;
     toastEl.textContent = msg;
+    toastEl.classList.remove('show'); void toastEl.offsetWidth;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
@@ -125,24 +127,25 @@
     return `<button class="chip-cook${c.phase === 'preheat' ? ' heat' : ''}" data-tr="resume"><i></i>${txt}</button>`;
   }
   const ktChip = () => (ctx.ktimer ? `<button class="chip-kt" data-tr="timer">${ico('timer')}${A.mmss(ctx.ktimer.left)}</button>` : '');
+  /* Buttons of the status bar: clear 3D pictures (power stays a glowing line icon). */
+  const lampBtn = () => `<button class="bb lamp${ctx.lamp ? ' lit' : ''}" data-tr="lamp" aria-label="lamp">${img(ctx.lamp ? 'home_lamp_on' : 'home_lamp_off')}</button>`;
+  const picBtn = (tr, key) => `<button class="bb" data-tr="${tr}" aria-label="${tr}">${img(key)}</button>`;
+  const clockCap = (mid) => { const d = A.now(); return `<div class="bar-clock${mid ? ' mid' : ''}"><i></i>${num(A.pad(d.getHours()))}<b>:</b>${num(A.pad(d.getMinutes()))}</div>`; };
   function renderBar() {
     const v = E.view;
     const mode = barMode(v);
     const onRun = v && v.node && v.node.type === 'running';
     let html = '';
     if (mode === 'home') {
-      html = `<img class="bar-logo" src="${A.asset('logo')}" alt="MIX+"><div class="bar-clock mid">${A.clockText(A.now())}</div><div class="bar-end">${ktChip()}${cookChip()}
-        <button class="bb${ctx.lamp ? ' lit' : ''}" data-tr="lamp" aria-label="lamp">${ico('lamp')}</button>
-        <button class="bb" data-tr="timer" aria-label="timer">${ico('timer')}</button>
-        <button class="bb" data-tr="lock" aria-label="lock">${ico('lock')}</button>
-        <button class="bb" data-tr="settings" aria-label="settings">${ico('gear')}</button>
+      const chips = ktChip() + cookChip();
+      html = `<img class="bar-logo" src="${A.asset('logo')}" alt="MIX+">${clockCap(!chips)}<div class="bar-end">${chips}
+        ${lampBtn()}${picBtn('timer', 'ic_time')}${picBtn('lock', 'set_lock')}${picBtn('settings', 'home_settings')}
         <button class="bb pw" data-tr="power" aria-label="power">${ico('power')}</button></div>`;
     } else if (mode === 'sub') {
       const p = (v.node && v.node.params) || {};
       const title = v.title != null ? v.title : p.header ? duo(p.header) : esc(t(v.node.title));
       html = `<button class="bb back" data-tr="back" aria-label="back">${ico('back')}</button><div class="bar-title">${title}</div>
-        <div class="bar-end">${ktChip()}${onRun ? '' : cookChip()}<button class="bb${ctx.lamp ? ' lit' : ''}" data-tr="lamp">${ico('lamp')}</button>
-        <button class="bb" data-tr="home">${ico('home')}</button><div class="bar-clock">${A.clockText(A.now())}</div></div>`;
+        <div class="bar-end">${ktChip()}${onRun ? '' : cookChip()}${lampBtn()}${picBtn('home', 'ic_home')}${clockCap()}</div>`;
     }
     if (html !== barKey) {
       barEl.innerHTML = html;
@@ -212,8 +215,9 @@
 
   /* ---------- child lock: everything is covered; hold 3 s to unlock ---------- */
   function bindLock() {
-    lockEl.innerHTML = `<div class="lk-ring"><svg class="lk-prog" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>${ico('lock')}</div><div class="lk-t"></div><div class="lk-s"></div>`;
-    const ring = lockEl.querySelector('circle');
+    lockEl.innerHTML = `<div class="lk-card"><div class="lk-ring"><svg class="lk-prog" viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle class="pg" cx="50" cy="50" r="46"/></svg>${img('set_lock')}</div>
+      <div class="lk-t"></div><div class="lk-s"></div></div>`;
+    const ring = lockEl.querySelector('.pg');
     let t0 = 0, raf = 0;
     const stop = () => { cancelAnimationFrame(raf); t0 = 0; ring.style.strokeDashoffset = 289; lockEl.classList.remove('holding'); };
     lockEl.addEventListener('pointerdown', (e) => {
@@ -244,36 +248,41 @@
   /* ================= splash ================= */
   S.types.splash = function (node) {
     const p = node.params || {};
-    const el = div('', `<div class="sp-glow"></div>${img(p.image || 'logo', 'splash-img')}<div class="sp-line"></div>${t(p.text) ? `<div class="splash-text">${esc(t(p.text))}</div>` : ''}`);
+    const logo = A.asset(p.image || 'logo');
+    const el = div('', `<div class="sp-aura"></div><div class="sp-logo" style="--logo:url('${logo}')"><img src="${logo}" alt="" draggable="false"></div>
+      <div class="sp-line"></div><div class="sp-name">${esc(t(p.text) || 'Bingo')}</div><div class="sp-dots"><i></i><i></i><i></i></div>`);
     let tt = 0, done = false;
     const fire = () => { if (!done) { done = true; E.trigger('timeout'); } };
     el.addEventListener('pointerup', fire);
-    return { el, bar: 'none', tick(dt) { tt += dt; if (tt >= (+p.duration || 2)) fire(); }, key: fire };
+    return { el, bar: 'none', tick(dt) { tt += dt; if (tt >= (+p.duration || 2.4)) fire(); }, key: fire };
   };
 
   /* ================= standby (oven off, clock) ================= */
   S.types.standby = function (node) {
     const p = node.params || {};
-    const el = div('', `<div class="sb-bg" style="background-image:url('${A.asset('home_bg')}')"></div>
-      <div class="sb-hot">${ico('hot')}<span></span></div>
-      <div class="sb-time"></div><div class="sb-date"></div>
-      <button class="sb-power" data-tr="power" aria-label="power"><span class="sb-ring"></span>${ico('power')}</button>
+    const el = div('', `<div class="sb-bg" style="background-image:url('${A.asset('home_bg')}')"></div><div class="sb-shade"></div><div class="sb-aurora"></div>
+      <img class="bar-logo" src="${A.asset('logo')}" alt="MIX+"><div class="sb-hot">${ico('hot')}<span></span></div>
+      <div class="sb-time"></div><div class="sb-date"></div><div class="sb-sec"><i></i></div>
       <div class="sb-hint">${esc(t(p.hint) || s('tapToOn'))}</div>
-      <button class="sb-side sb-timer" data-tr="timer">${ico('timer')}<span></span></button>
-      <button class="sb-side sb-lamp" data-tr="lamp">${ico('lamp')}</button>`);
-    const T = el.querySelector('.sb-time'), D = el.querySelector('.sb-date'), K = el.querySelector('.sb-timer span');
-    const hot = el.querySelector('.sb-hot'), lamp = el.querySelector('.sb-lamp');
-    let acc = 1;
+      <div class="dock"><button class="sb-chip sb-timer" data-tr="timer" aria-label="timer">${img('ic_time')}<span></span></button>
+        <button class="sb-power" data-tr="power" aria-label="power"><span class="sb-ring"></span><span class="sb-ring r2"></span>${ico('power')}</button>
+        <button class="sb-chip sb-lamp" data-tr="lamp" aria-label="lamp"><img alt="" draggable="false"></button></div>`);
+    const T = el.querySelector('.sb-time'), D = el.querySelector('.sb-date'), K = el.querySelector('.sb-timer span'), sec = el.querySelector('.sb-sec i');
+    const hot = el.querySelector('.sb-hot'), lamp = el.querySelector('.sb-lamp'), lampImg = lamp.querySelector('img');
+    let acc = 1, tKey = '';
     const draw = () => {
       const d = A.now();
-      T.innerHTML = num(A.pad(d.getHours())) + '<b>:</b>' + num(A.pad(d.getMinutes()));
+      const tk = num(A.pad(d.getHours())) + '<b>:</b>' + num(A.pad(d.getMinutes()));
+      if (tk !== tKey) { tKey = tk; T.innerHTML = tk; }
       D.textContent = A.dateText(d);
+      sec.style.width = ((d.getSeconds() + d.getMilliseconds() / 1000) / 60 * 100).toFixed(2) + '%';
       K.textContent = ctx.ktimer ? A.mmss(ctx.ktimer.left) : '';
       el.classList.toggle('kt-on', !!ctx.ktimer);
       hot.classList.toggle('on', ctx.ovenTemp > 50);
       hot.querySelector('span').textContent = A.deg(ctx.ovenTemp);
       lamp.classList.toggle('lit', ctx.lamp);
-      el.classList.toggle('awake', performance.now() - ctx.lastInput < 8000);
+      const ls = A.asset(ctx.lamp ? 'home_lamp_on' : 'home_lamp_off');
+      if (lampImg.getAttribute('src') !== ls) lampImg.src = ls;
     };
     draw();
     return { el, bar: 'none', tick(dt) { acc += dt; if (acc > 0.25) { acc = 0; draw(); } }, key(k) { if (k === 'enter') E.trigger('power'); } };
@@ -290,7 +299,7 @@
     const parts = [];
     if (pr.steps) return pr.steps.map((x) => t(E.mode(x.mode).name)).join(' › ');
     if (pr.perKg) parts.push(A.kg(pr.weight || 0.5));
-    if (m.heat !== false && pr.temp) parts.push(A.deg(pr.temp));
+    if (m.heat !== false && (pr.temp || m.temp)) parts.push(A.deg(pr.temp || m.temp));
     parts.push(A.durText(+pr.time || 0));
     return parts.join('  ·  ');
   }
@@ -298,8 +307,8 @@
     const p = node.params || {};
     let arr = (node.items || []).filter((it) => !it.showIf || cond(it.showIf)).map((it) => Object.assign({}, it, { kind: 'static' }));
     const src = p.source, P = A.project;
-    const fromProg = (pr) => ({ id: pr.id, label: pr.name, desc: progDesc(pr), icon: pr.image || 'mode_' + pr.mode, kind: 'src', payload: { id: pr.id } });
-    if (src === 'modes') arr = arr.concat(P.modes.map((m) => ({ id: m.id, label: m.name, desc: m.desc, icon: 'mode_' + m.id, kind: 'src', payload: { id: m.id } })));
+    const fromProg = (pr) => ({ id: pr.id, label: pr.name, desc: pr.desc, meta: progDesc(pr), cat: pr.cat, icon: pr.image || 'mode_' + pr.mode, kind: 'src', payload: { id: pr.id } });
+    if (src === 'modes') arr = arr.concat(P.modes.map((m) => ({ id: m.id, label: m.name, desc: m.desc, meta: A.deg(m.temp), icon: 'mode_' + m.id, kind: 'src', payload: { id: m.id } })));
     else if (src && src.indexOf('programs:') === 0) arr = arr.concat(P.programs.filter((x) => x.group === src.split(':')[1]).map(fromProg));
     else if (src === 'saved') arr = arr.concat((P.saved || []).map(fromProg));
     return arr;
@@ -330,7 +339,7 @@
     const layout = p.layout || 'list';
     const make = LAYOUTS[layout] || LAYOUTS.list;
     if (!items.length && layout !== 'actions') {
-      const el = div('m-emptywrap', `${img(p.headerImage || 'pr_saved', 'empty-img')}<div class="m-empty">${esc(t(p.empty) || '—').replace(/\n/g, '<br>')}</div>`);
+      const el = div('', `<div class="cv-bg plain"></div><div class="m-emptywrap">${img(p.headerImage || 'pr_saved', 'empty-img')}<div class="m-empty">${esc(t(p.empty) || '—').replace(/\n/g, '<br>')}</div></div>`);
       return { el };
     }
     return make(node, p, items);
@@ -364,7 +373,8 @@
         const d = n > 1 ? dist(current, i) : 0, a = Math.abs(d), sg = Math.sign(d);
         const x = dirS() * sg * (Math.min(a, 1) * spread + Math.max(0, a - 1) * (sq ? 120 : 76));
         const sc = Math.max(0.6, 1 - a * (sq ? 0.2 : 0.13));
-        c.style.transform = `translate(-50%,-50%) translateX(${x.toFixed(1)}px) rotateY(${(-dirS() * sg * Math.min(a, 1) * 24).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        // flat cards (no rotation): side cards are only smaller and darker, never distorted
+        c.style.transform = `translate(-50%,-50%) translateX(${x.toFixed(1)}px) scale(${sc.toFixed(3)})`;
         c.style.opacity = a > 2.6 ? 0 : Math.max(0.18, 1 - a * (sq ? 0.42 : 0.26)).toFixed(3);
         c.style.zIndex = Math.round(100 - a * 20);
         c.style.filter = `brightness(${Math.max(0.45, 1 - a * 0.2).toFixed(2)})`;
@@ -373,7 +383,8 @@
       if (sel !== active) {
         active = sel;
         E.mem[E.cur] = sel;
-        descEl.textContent = items[sel].desc ? t(items[sel].desc) : '';
+        const it = items[sel];
+        descEl.innerHTML = esc(it.desc ? t(it.desc) : '') + (it.meta && sq ? `<br><em>${esc(it.meta)}</em>` : '');
         descEl.classList.remove('swap'); void descEl.offsetWidth; descEl.classList.add('swap');
         dots.forEach((d, i) => d.classList.toggle('on', i === sel));
       }
@@ -449,25 +460,92 @@
     };
   };
 
-  /* ---- grid: touch tiles (recipes, defrost, favourites). Scrolls up/down when there are many. ---- */
+  /* Mouse: drag a scrolling area like a finger (touch scrolls natively). A drag never counts as a touch. */
+  function dragScroll(box, axis) {
+    let d = null;
+    box.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button) return;
+      d = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop, moved: false };
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (!d) return;
+      const sc = (A.device && A.device.scale) || 1, dx = (e.clientX - d.x) / sc, dy = (e.clientY - d.y) / sc;
+      if (!d.moved && Math.hypot(dx, dy) > 8) { d.moved = true; box.classList.add('dragging'); }
+      if (d.moved) { if (axis === 'x') box.scrollLeft = d.l - dx; else box.scrollTop = d.t - dy; }
+    });
+    const end = () => { if (d && d.moved) box.classList.remove('dragging'); d = null; };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointerleave', end);
+    box.addEventListener('pointercancel', end);
+  }
+  S.dragScroll = dragScroll;
+
+  /* ---- grid: touch tiles (recipes, defrost, favourites). Scrolls up/down when there are many.
+     params.categories = [{ id, label }]: a row of filter chips (programs carry cat). ---- */
   LAYOUTS.grid = function (node, p, items) {
+    const cats = Array.isArray(p.categories) && p.categories.length ? [{ id: '', label: { fa: 'همه', en: 'All', tr: 'Tümü' } }].concat(p.categories) : null;
     const cols = +p.cols || (items.length <= 3 ? items.length : items.length <= 8 ? Math.ceil(items.length / 2) : 4);
-    const el = div('grid-wrap', `<div class="tiles" style="--cols:${cols}">${items.map((it, i) =>
-      `<button class="tile" data-act="pick" data-i="${i}"><span class="tl-pic"><span class="cv-glow"></span>${pic(it.icon)}</span><span class="tl-name">${esc(t(it.label))}</span><span class="tl-desc">${esc(it.desc ? t(it.desc) : '')}</span></button>`).join('')}</div>`);
-    if (items.length > cols * 2) el.classList.add('scroll');
+    const count = (id) => items.filter((it) => !id || it.cat === id).length;
+    const tilesHtml = `<div class="grid-wrap"><div class="tiles" style="--cols:${cols}">${items.map((it, i) =>
+      `<button class="tile" data-act="pick" data-i="${i}" style="--i:${i}"><span class="tl-pic"><span class="cv-glow"></span>${pic(it.icon)}</span><span class="tl-name">${esc(t(it.label))}</span><span class="tl-desc">${esc(it.meta || (it.desc ? t(it.desc) : ''))}</span></button>`).join('')}</div></div>`;
+    const el = div(cats ? 'has-cats' : '', '<div class="cv-bg plain"></div>' + (cats ? `<div class="cats scroll">${cats.filter((c) => !c.id || count(c.id)).map((c) =>
+      `<button class="cat" data-act="cat" data-c="${esc(c.id)}">${esc(t(c.label))}<small>${num(count(c.id))}</small></button>`).join('')}</div>` : '') + tilesHtml);
+    const wrap = el.querySelector('.grid-wrap');
     const tiles = A.$$('.tile', el);
+    const memCat = E.cur + ':cat';
+    let cat = cats ? E.mem[memCat] || '' : '';
     let focus = E.mem[E.cur] || 0;
     if (focus >= items.length) focus = 0;
+    const visible = () => tiles.filter((x) => !x.classList.contains('hide'));
+    const fit = () => { // scroll only when the tiles do not fit; fade the edges while scrolling
+      const n = visible().length, rows = Math.ceil(n / cols);
+      const over = rows * 178 + (rows - 1) * 12 + 34 > wrap.clientHeight + 2;
+      wrap.classList.toggle('scroll', over);
+      wrap.classList.toggle('fade-y', over);
+    };
+    const applyCat = (animate) => {
+      let k = 0;
+      tiles.forEach((x, i) => {
+        const show = !cat || items[i].cat === cat;
+        x.classList.toggle('hide', !show);
+        if (show) {
+          x.style.setProperty('--i', k++);
+          if (animate) { x.style.animation = 'none'; void x.offsetWidth; x.style.animation = ''; }
+        }
+      });
+      A.$$('.cat', el).forEach((c) => c.classList.toggle('on', c.dataset.c === cat));
+      wrap.scrollTop = 0;
+      fit();
+    };
     const draw = () => tiles.forEach((x, i) => x.classList.toggle('kf', i === focus && el.classList.contains('keys')));
+    dragScroll(wrap, 'y');
+    if (cats) dragScroll(el.querySelector('.cats'), 'x');
+    if (cats && cat && items[focus] && items[focus].cat !== cat) cat = '';
+    applyCat(false);
     return {
       el,
-      enter() { if (focus > 2 * cols - 1) tiles[focus].scrollIntoView({ block: 'center' }); },
-      act(name, b) { focus = +b.dataset.i; E.mem[E.cur] = focus; select(node, items[focus]); },
+      enter() {
+        fit();
+        const on = el.querySelector('.cat.on');
+        if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+        if (tiles[focus] && wrap.classList.contains('scroll') && focus >= cols) wrap.scrollTop = Math.max(0, tiles[focus].offsetTop - wrap.clientHeight / 2 + 89);
+      },
+      act(name, b) {
+        if (name === 'cat') {
+          if (cat === b.dataset.c) return;
+          cat = b.dataset.c; E.mem[memCat] = cat; applyCat(true);
+          b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+          return;
+        }
+        focus = +b.dataset.i; E.mem[E.cur] = focus; select(node, items[focus]);
+      },
       key(k) {
         el.classList.add('keys');
+        const vis = visible().map((x) => +x.dataset.i);
+        let j = Math.max(0, vis.indexOf(focus));
         const d = { left: rtl() ? 1 : -1, right: rtl() ? -1 : 1, up: -cols, down: cols }[k];
-        if (d) { focus = A.clamp(focus + d, 0, items.length - 1); tiles[focus].scrollIntoView({ block: 'nearest' }); }
-        else if (k === 'enter') select(node, items[focus]);
+        if (d) { j = A.clamp(j + d, 0, vis.length - 1); focus = vis[j]; tiles[focus].scrollIntoView({ block: 'nearest' }); }
+        else if (k === 'enter') return select(node, items[focus]);
         E.mem[E.cur] = focus;
         draw();
       },
@@ -478,10 +556,13 @@
   LAYOUTS.list = function (node, p, items) {
     const cols = +p.cols || 1;
     const isChecked = (it) => p.checkField && String(A.getPath(ctx, p.checkField)) === String(it.value != null ? it.value : it.id);
-    const el = div('list-wrap' + (cols > 1 ? ' two' : '') + (p.checkField ? ' choice' : ''), `<div class="rows" style="--cols:${cols}">${items.map((it, i) =>
-      `<button class="row${isChecked(it) ? ' checked' : ''}" data-act="pick" data-i="${i}">${it.icon ? `<span class="rw-ic">${img(it.icon)}</span>` : ''}<span class="rw-l">${esc(t(it.label))}</span>
-        <span class="rw-v">${esc(itemValue(it) || '')}</span>${p.checkField ? `<span class="rw-chk">${ico('check')}</span>` : `<span class="rw-chev">${ico('chev')}</span>`}</button>`).join('')}</div>`);
-    if (items.length > (cols > 1 ? 10 : 6)) el.classList.add('scroll');
+    const el = div('', '<div class="cv-bg plain"></div>');
+    const wrap = div('list-wrap' + (cols > 1 ? ' two' : '') + (p.checkField ? ' choice' : ''));
+    el.appendChild(wrap);
+    wrap.innerHTML = `<div class="rows" style="--cols:${cols}">${items.map((it, i) =>
+      `<button class="row${isChecked(it) ? ' checked' : ''}" data-act="pick" data-i="${i}" style="--i:${i}">${it.icon ? `<span class="rw-ic">${img(it.icon)}</span>` : ''}<span class="rw-l">${esc(t(it.label))}</span>
+        <span class="rw-v">${esc(itemValue(it) || '')}</span>${p.checkField ? `<span class="rw-chk">${ico('check')}</span>` : `<span class="rw-chev">${ico('chev')}</span>`}</button>`).join('')}</div>`;
+    if (items.length > (cols > 1 ? 10 : 5)) { wrap.classList.add('scroll', 'fade-y'); dragScroll(wrap, 'y'); }
     const rows = A.$$('.row', el);
     let focus = Math.max(0, items.findIndex(isChecked));
     if (!p.checkField) focus = E.mem[E.cur] || 0;
@@ -489,7 +570,7 @@
       el,
       act(name, b) { focus = +b.dataset.i; E.mem[E.cur] = focus; select(node, items[focus]); },
       key(k) {
-        el.classList.add('keys');
+        wrap.classList.add('keys');
         const d = { up: -cols, down: cols, left: rtl() ? 1 : -1, right: rtl() ? -1 : 1 }[k];
         if (d) focus = A.clamp(focus + (cols > 1 ? d : Math.sign(d) * (k === 'up' || k === 'down' ? 1 : 0)), 0, items.length - 1);
         else if (k === 'enter') return select(node, items[focus]);
@@ -505,7 +586,7 @@
     const sel = ctx.sel;
     const el = div('acts', `<div class="cv-bg plain"></div>${p.headerImage ? img(p.headerImage, 'ac-hero') : ''}<div class="ac-head">${esc(t(p.header))}</div>
       <div class="ac-sub">${sel ? esc(t(sel.name)) + ' · ' : ''}${esc(s('done'))}</div>
-      <div class="ac-btns">${items.map((it, i) => `<button class="ac-b${i === items.length - 1 ? ' main' : ''}" data-act="pick" data-i="${i}">${img(it.icon)}<span>${esc(t(it.label))}</span></button>`).join('')}</div>`);
+      <div class="ac-btns">${items.map((it, i) => `<button class="ac-b${i === items.length - 1 ? ' main' : ''}${it.id === 'save' && E.favIndex() >= 0 ? ' on' : ''}" data-act="pick" data-i="${i}" style="--i:${i}">${img(it.icon)}<span>${esc(it.id === 'save' && E.favIndex() >= 0 ? s('inFav') : t(it.label))}</span></button>`).join('')}</div>`);
     let focus = items.length - 1;
     return {
       el, bar: 'sub', title: '',
@@ -519,7 +600,9 @@
   };
 
   /* ================= setup: picture + parameter tiles + START ================= */
-  const FIELD_ICON = { temp: 'temp', time: 'clock', start: 'play', steam: 'drop', weight: 'door', delay: 'timer' };
+  const FIELD_PIC = { temp: 'ic_temp', time: 'ic_time', start: 'ic_delay', steam: 'ic_steam', weight: 'ic_weight', delay: 'ic_delay' };
+  const FIELD_TONE = { temp: 'heat', steam: 'steam' };
+  let favMemo = null; // the heart pops only when it was just switched
   S.types.setup = function (node) {
     const sel = E.ensureSel();
     const p = node.params || {};
@@ -540,14 +623,21 @@
       if (f === 'weight') return A.kg(sel.weight || 0.5);
       return esc(A.getPath(ctx, f));
     };
+    const fav = !p.noFav && E.favIndex() >= 0;
+    const pop = !p.noFav && favMemo && favMemo.src === sel.src && favMemo.on !== fav;
+    favMemo = { src: sel.src, on: fav };
+    const desc = sel.desc ? t(sel.desc) : t(m.desc);
+    const sub = sel.kind === 'mode' || t(m.name) === t(sel.name) ? '' : t(m.name);
     const elems = (m.relays || []).map((k) => `<i class="el-${k}">${esc(t(RELAY_LABEL[k]) || k)}</i>`).join('');
     const el = div('', `<div class="cv-bg plain"></div>
       <div class="su-side"><div class="su-pic"><span class="cv-glow"></span>${pic(sel.image, 'su-img')}</div>
-        <div class="su-name">${esc(t(sel.name))}</div><div class="su-mode">${sel.kind === 'mode' || t(m.name) === t(sel.name) ? esc(t(m.desc)) : esc(t(m.name))}</div>
+        <div class="su-name">${esc(t(sel.name))}</div>${sub ? `<div class="su-mode">${esc(sub)}</div>` : ''}<div class="su-desc">${esc(desc)}</div>
         <div class="su-elems">${elems}</div>
-        ${p.noFav ? '' : `<button class="su-fav" data-tr="item:fav" aria-label="favourite">${ico('heart')}</button>`}</div>
-      <div class="su-tiles n${rows.length}">${rows.map((r) => `<button class="su-t" data-tr="item:${esc(r.id)}">${ico(FIELD_ICON[r.field] || 'chev')}<span>${esc(t(r.label) || lab[r.field] || r.field)}</span><b>${val(r.field)}</b></button>`).join('')}</div>
+        ${p.noFav ? '' : `<button class="su-fav${fav ? ' on' : ''}${pop ? ' popped' : ''}" data-tr="item:fav" aria-label="favourite">${ico('heart')}</button>`}</div>
+      <div class="su-tiles n${rows.length}">${rows.map((r, i) => `<button class="su-t" data-tr="item:${esc(r.id)}" style="--i:${i}"><span class="ti ${FIELD_TONE[r.field] || ''}">${img(FIELD_PIC[r.field] || 'ic_play')}</span>
+        <div><span>${esc(t(r.label) || lab[r.field] || r.field)}</span><b>${val(r.field)}</b></div></button>`).join('')}</div>
       <button class="go-btn su-go" data-tr="item:go">${ico('play')}<span>${esc(t(p.goLabel) || s('start'))}</span></button>`);
+    if (pop) el.querySelector('.su-fav').addEventListener('animationend', (e) => e.target.closest('.su-fav').classList.remove('popped'), { once: true });
     return {
       el,
       title: duo(sel.name),
@@ -591,11 +681,11 @@
       <div class="vb-big"></div><div class="vb-sub"></div>
       <button class="vb-pm plus" data-act="plus" data-repeat aria-label="plus">${ico('plus')}</button>
       <div class="ruler"><div class="ru-strip" style="width:${steps * TICK}px">${ticks}</div><div class="ru-mark"></div></div>
-      <div class="vb-chips">${chips.map((c) => `<button class="chip" data-act="chip" data-v="${c}">${F.fmt(c)}${unit && key !== 'time' ? `<small>${esc(unit)}</small>` : ''}</button>`).join('')}</div>
+      <div class="vb-chips">${chips.map((c, i) => `<button class="chip" data-act="chip" data-v="${c}" style="--i:${i}">${F.fmt(c)}${unit && key !== 'time' ? `<small>${esc(unit)}</small>` : ''}</button>`).join('')}</div>
       <button class="go-btn vb-ok" data-tr="ok">${ico('check')}<span>${esc(s('ok'))}</span></button>`);
     const big = el.querySelector('.vb-big'), sub = el.querySelector('.vb-sub'), strip = el.querySelector('.ru-strip'), ruler = el.querySelector('.ruler');
     const chipEls = A.$$('.chip', el);
-    let pos = idxOf(v), anim = 0;
+    let pos = idxOf(v), anim = 0, goal = v, gliding = false;
     const place = (i) => { strip.style.transform = `translateX(${(-i * TICK).toFixed(1)}px)`; };
     const draw = () => {
       big.innerHTML = disabled ? `<small>${esc(s('noHeat'))}</small>` : `${F.fmt(v)}${unit ? `<span>${esc(unit)}</span>` : ''}`;
@@ -608,8 +698,31 @@
       nv = A.clamp(+(+nv).toFixed(2), min, max);
       if (nv === v) return false;
       v = nv; F.set(v);
-      if (!fromRuler) { pos = idxOf(v); place(pos); }
+      if (!gliding) goal = v;
+      if (!fromRuler) { cancelAnimationFrame(anim); pos = idxOf(v); place(pos); }
       draw();
+      return true;
+    };
+    /* Animated change (presets, − / +, keys): the ruler glides to the new value and the number counts along. */
+    const glideTo = (nv) => {
+      nv = A.clamp(+(+nv).toFixed(2), min, max);
+      if (nv === v && Math.abs(pos - idxOf(nv)) < 0.01) return false;
+      cancelAnimationFrame(anim);
+      gliding = true; goal = nv;
+      const from = pos, to = idxOf(nv), dist = Math.abs(to - from);
+      const dur = A.clamp(180 + Math.sqrt(dist) * 70, 200, 760);
+      const t0 = performance.now();
+      let lastTick = 0;
+      const ease = (x) => 1 - Math.pow(1 - x, 4);
+      const stepF = (now) => {
+        const k = Math.min(1, (now - t0) / dur);
+        pos = from + (to - from) * ease(k);
+        place(pos);
+        if (setV(valOf(Math.round(pos)), true) && now - lastTick > 45) { lastTick = now; A.sound.tick(); }
+        if (k < 1) anim = requestAnimationFrame(stepF);
+        else { pos = to; place(pos); setV(nv, true); gliding = false; }
+      };
+      anim = requestAnimationFrame(stepF);
       return true;
     };
     if (disabled) el.classList.add('disabled');
@@ -618,7 +731,7 @@
     let drag = null;
     ruler.addEventListener('pointerdown', (e) => {
       if (disabled) return;
-      cancelAnimationFrame(anim);
+      cancelAnimationFrame(anim); gliding = false;
       drag = { id: e.pointerId, x: e.clientX, p0: pos, t: performance.now(), lx: e.clientX, vel: 0 };
       ruler.classList.add('dragging');
       try { ruler.setPointerCapture(e.pointerId); } catch (err) { /* optional */ }
@@ -649,15 +762,18 @@
     };
     ruler.addEventListener('pointerup', endDrag);
     ruler.addEventListener('pointercancel', endDrag);
-    ruler.addEventListener('wheel', (e) => { e.preventDefault(); if (!disabled && setV(v + Math.sign(e.deltaY || e.deltaX) * st)) A.sound.tick(); }, { passive: false });
-    const nudge = (d) => { if (disabled || !setV(v + d * st)) bump(el.querySelector(d > 0 ? '.plus' : '.minus')); };
+    ruler.addEventListener('wheel', (e) => { e.preventDefault(); if (!disabled) glideTo(goal + Math.sign(e.deltaY || e.deltaX) * st); }, { passive: false });
+    const nudge = (d) => {
+      if (disabled || !glideTo(goal + d * st)) bump(el.querySelector(d > 0 ? '.plus' : '.minus'));
+      else { big.classList.remove('tick'); void big.offsetWidth; big.classList.add('tick'); }
+    };
     return {
       el,
       title: esc(t(p.label) || s(F.label)),
       act(name, b) {
         if (name === 'minus') nudge(-1);
         else if (name === 'plus') nudge(1);
-        else if (name === 'chip') setV(+b.dataset.v);
+        else if (name === 'chip') glideTo(+b.dataset.v);
       },
       key(k) {
         if (k === 'right' || k === 'up') nudge(1);
@@ -689,7 +805,8 @@
     }
     const RH = 54;
     const fmt = (c, v) => (c.name ? A.monthName(c.name, v) : num(c.k === 'y' ? v : A.pad(v)));
-    const el = div('', `<div class="cv-bg plain"></div><div class="drums${p.init === 'clock' ? ' clock' : ''}"><div class="dr-band"></div>${cols.map((c, ci) => `
+    const cardW = cols.reduce((a, c) => a + (c.wide ? 170 : 120), 0) + (cols.length - 1) * 18 + (p.init === 'clock' ? 40 : 0) + 64;
+    const el = div('', `<div class="cv-bg plain"></div><div class="dr-card" style="width:${cardW}px"></div><div class="drums${p.init === 'clock' ? ' clock' : ''}"><div class="dr-band" style="width:${cardW - 28}px"></div>${cols.map((c, ci) => `
       <div class="drum${c.wide ? ' wide' : ''}" data-c="${ci}"><div class="dr-lab">${esc(c.label)}</div><div class="dr-win"><div class="dr-strip">${
         Array.from({ length: c.max - c.min + 1 }, (_, i) => `<i>${fmt(c, c.min + i)}</i>`).join('')}</div></div></div>${p.init === 'clock' && ci === 0 ? '<b class="dr-colon">:</b>' : ''}`).join('')}</div>
       <button class="go-btn vb-ok" data-tr="ok">${ico('check')}<span>${esc(s('ok'))}</span></button>`);
@@ -723,11 +840,14 @@
         if (!drag || drag.id !== e.pointerId) return;
         const moved = Math.abs(e.clientY - drag.y) > 6;
         let vel = performance.now() - drag.t < 90 ? -drag.vel / RH * 16 : 0;
-        if (!moved) { // a touch on a row above / below the band moves to it
-          const r = win.getBoundingClientRect(), sc = (A.device && A.device.scale) || 1;
-          pos = A.clamp(Math.round(pos + Math.round(((e.clientY - r.top) / sc - RH * 2.5) / RH)), 0, n);
-        }
         drag = null;
+        if (!moved) { // a touch on a row above / below the band glides to it
+          const r = win.getBoundingClientRect(), sc = (A.device && A.device.scale) || 1;
+          const from = pos, to = A.clamp(Math.round(pos + Math.round(((e.clientY - r.top) / sc - RH * 2.5) / RH)), 0, n), t0 = performance.now();
+          const tw = (now) => { const k = Math.min(1, (now - t0) / 260); pos = from + (to - from) * (1 - Math.pow(1 - k, 3)); place(); if (k < 1) anim = requestAnimationFrame(tw); };
+          anim = requestAnimationFrame(tw);
+          return;
+        }
         const glide = () => {
           if (Math.abs(vel) < 0.04) { pos = Math.round(pos); place(); return; }
           pos = A.clamp(pos + vel, 0, n); vel *= 0.9; place();
@@ -768,13 +888,13 @@
     const total = M.steps.reduce((a, x) => a + (+x.time || 0), 0);
     const card = (st, i) => {
       const m = E.mode(st.mode);
-      return `<div class="st-card" data-tr="item:edit" data-payload='{"index":${i}}'><b class="st-n">${num(i + 1)}</b>
+      return `<div class="st-card" data-tr="item:edit" data-payload='{"index":${i}}' style="--i:${i}"><b class="st-n">${num(i + 1)}</b>
         <button class="st-del" data-act="del" data-i="${i}" aria-label="delete">${ico('close')}</button>
         <span class="st-pic"><span class="cv-glow"></span>${pic('mode_' + st.mode)}</span><span class="st-name">${esc(t(m.name))}</span>
         <span class="st-val">${m.heat === false ? esc(s('noHeat')) : A.deg(st.temp)} · ${A.durText(st.time)}</span></div>`;
     };
     const parts = M.steps.map(card);
-    if (M.steps.length < max) parts.push(`<div class="st-card add" data-tr="item:add">${ico('plus')}<span>${esc(s('addStep'))}</span><small>${esc(s('step'))} ${num(M.steps.length + 1)}</small></div>`);
+    if (M.steps.length < max) parts.push(`<div class="st-card add" data-tr="item:add" style="--i:${M.steps.length}">${ico('plus')}<span>${esc(s('addStep'))}</span><small>${esc(s('step'))} ${num(M.steps.length + 1)}</small></div>`);
     const el = div('', `<div class="cv-bg plain"></div><div class="st-row">${parts.join(`<span class="st-arrow">${ico('chev')}</span>`)}</div>
       <div class="st-foot"><span class="st-total">${M.steps.length ? ico('clock') + A.durText(total) : esc(s('noSteps'))}</span><span class="st-max">${esc(s('maxSteps'))}</span></div>
       <button class="go-btn st-go${M.steps.length ? '' : ' off'}" data-tr="item:go">${ico('play')}<span>${esc(s('start'))}</span></button>`);
@@ -811,10 +931,10 @@
         <div class="rn-temp"><div class="rn-now"></div><div class="rn-target"></div><div class="rn-bar"><i></i></div></div>
         <div class="rn-elems"></div>
         <div class="rn-btns">
-          <button class="rb" data-tr="temp">${ico('temp')}<span>${esc(s('temp'))}</span></button>
-          <button class="rb" data-tr="time">${ico('clock')}<span>${esc(s('time'))}</span></button>
-          <button class="rb rb-pause" data-tr="pause">${ico('pause')}<span>${esc(s('pause'))}</span></button>
-          <button class="rb rb-stop" data-tr="stop">${ico('stop')}<span>${esc(s('stop'))}</span></button>
+          <button class="rb" data-tr="temp">${img('ic_temp')}<span>${esc(s('temp'))}</span></button>
+          <button class="rb" data-tr="time">${img('ic_time')}<span>${esc(s('time'))}</span></button>
+          <button class="rb rb-pause" data-tr="pause">${img('ic_pause')}<span>${esc(s('pause'))}</span></button>
+          <button class="rb rb-stop" data-tr="stop">${img('ic_stop')}<span>${esc(s('stop'))}</span></button>
         </div>
       </div><div class="rn-door">${ico('door')}<span>${esc(s('doorOpen'))}</span></div>`);
     const q = (c) => el.querySelector(c);
@@ -879,7 +999,7 @@
       const tk = elems.querySelector('.tk em');
       if (tk) { tk.style.height = ctx.water + '%'; tk.parentNode.classList.toggle('low', ctx.water < 20); }
       const pk = c.paused ? 'r' : 'p';
-      if (pk !== pauseKey) { pauseKey = pk; pauseB.innerHTML = ico(c.paused ? 'play' : 'pause') + `<span>${esc(s(c.paused ? 'resume' : 'pause'))}</span>`; }
+      if (pk !== pauseKey) { pauseKey = pk; pauseB.innerHTML = img(c.paused ? 'ic_play' : 'ic_pause') + `<span>${esc(s(c.paused ? 'resume' : 'pause'))}</span>`; }
     };
     return {
       el,

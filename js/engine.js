@@ -122,7 +122,7 @@
       const sv = (P.saved || []).find((x) => x.id === ((p && p.id) || arg));
       if (!sv) return false;
       if (sv.steps) { ctx.multi = { steps: A.clone(sv.steps), editing: -1, name: sv.name }; return 'pick_multi'; }
-      ctx.sel = Object.assign(selFromProgram(sv), { kind: 'saved' });
+      ctx.sel = Object.assign(selFromProgram(sv), { kind: 'saved', src: sv.src || sv.id });
     },
     start_program(arg) {
       const pr = E.program(arg);
@@ -156,16 +156,21 @@
       c.phase = 'cook'; c.active = true; c.paused = false;
       ctx.sel.time = Math.round(c.total / 60);
     },
+    /* ♡: adds the current selection to the favourites, or removes it when it is already there. */
     save_program() {
+      const c = ctx.cook;
+      if (!(c && c.steps)) {
+        const i = E.favIndex();
+        if (i >= 0) { P.saved.splice(i, 1); if (A.commit) A.commit(); E.toast(A.s('favDel')); return; }
+      }
       const max = +P.settings.favMax || 12;
       if (P.saved.length >= max) { E.toast(A.s('favFull')); return false; }
-      const c = ctx.cook;
       let item;
       if (c && c.steps) item = { id: 's' + Date.now(), group: 'saved', name: { fa: 'چند مرحله‌ای · ' + A.num(c.steps.length), en: 'Multi-step · ' + c.steps.length, tr: 'Çok adımlı · ' + c.steps.length }, mode: c.steps[0].mode, image: 'ic_steps', steps: A.clone(c.steps), temp: c.steps[0].temp, time: c.steps.reduce((a, x) => a + (+x.time || 0), 0) };
       else {
         if (!ctx.sel) return false;
         const s = ctx.sel;
-        item = { id: 's' + Date.now(), group: 'saved', name: s.name, mode: s.mode, temp: s.temp, time: s.time, image: s.image, preheat: s.start === 'preheat', steam: s.steam, weight: s.weight, perKg: s.perKg };
+        item = { id: 's' + Date.now(), group: 'saved', src: s.src, name: s.name, desc: s.desc, mode: s.mode, temp: s.temp, time: s.time, image: s.image, preheat: s.start === 'preheat', steam: s.steam, weight: s.weight, perKg: s.perKg };
       }
       P.saved.push(item);
       if (A.commit) A.commit();
@@ -239,14 +244,14 @@
   /* ---------- selection (what will be cooked) ---------- */
   function selFromMode(m) {
     return {
-      kind: 'mode', name: m.name, image: 'mode_' + m.id, mode: m.id, temp: m.temp, time: m.time || 0,
+      kind: 'mode', src: 'm:' + m.id, name: m.name, desc: m.desc, image: 'mode_' + m.id, mode: m.id, temp: m.temp, time: m.time || 0,
       start: m.heat === false || m.preheat === false ? 'now' : 'preheat', delay: 60, steam: m.steam ? 'medium' : null,
     };
   }
   function selFromProgram(p) {
     const m = E.mode(p.mode);
     const s = {
-      kind: 'program', name: p.name, image: p.image || 'mode_' + m.id, mode: m.id,
+      kind: 'program', src: 'p:' + p.id, name: p.name, desc: p.desc || m.desc, image: p.image || 'mode_' + m.id, mode: m.id,
       temp: p.temp != null && p.temp !== '' ? +p.temp : m.temp, time: +p.time || 0,
       start: p.preheat === false || m.heat === false || m.preheat === false ? 'now' : 'preheat', delay: 60,
       steam: m.steam ? p.steam || 'medium' : null,
@@ -254,6 +259,12 @@
     if (p.perKg) { s.perKg = +p.perKg; s.weight = +p.weight || 0.5; s.time = Math.max(1, Math.round(s.weight * s.perKg)); }
     return s;
   }
+  /* Index of the current selection in the favourites (-1 = not a favourite). */
+  E.favIndex = function () {
+    const s = ctx.sel;
+    if (!s || !s.src) return -1;
+    return (P.saved || []).findIndex((x) => (x.src || x.id) === s.src);
+  };
   E.ensureSel = function () { if (!ctx.sel) ctx.sel = selFromMode(P.modes[0]); return ctx.sel; };
 
   /* Value fields edited by «value» screens. chips = one-touch presets. */

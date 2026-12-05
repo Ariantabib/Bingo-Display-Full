@@ -6,7 +6,7 @@
 
   A.defaultProject = function () {
     return A.mirrorX({
-      version: 1,
+      version: 2,
       savedAt: 0,
       meta: { name: 'MIX+ Bingo touch display' },
       settings: { lampOnCook: true, favMax: 12, maxSteps: 3 },
@@ -32,36 +32,66 @@
       /* Ready programs, one group per main-menu card. time in minutes (0 = no timer).
          perKg = minutes per kilogram: the time follows the weight the user sets. */
       programs: [
-        { id: 'pizza', group: 'recipe', name: L('پیتزا', 'Pizza'), mode: 'pizza', temp: 220, time: 15, image: 'rec_pizza' },
-        { id: 'cake', group: 'recipe', name: L('کیک', 'Cake', 'Kek'), mode: 'conv', temp: 175, time: 40, image: 'rec_cake' },
-        { id: 'chicken', group: 'recipe', name: L('مرغ بریان', 'Roast chicken', 'Tavuk'), mode: 'grillfan', temp: 200, time: 60, image: 'rec_chicken' },
-        { id: 'bread', group: 'recipe', name: L('نان', 'Bread', 'Ekmek'), mode: 'steamfan', temp: 210, time: 30, image: 'rec_bread', steam: 'low' },
-        { id: 'cookie', group: 'recipe', name: L('کوکی', 'Cookies', 'Kurabiye'), mode: 'fan', temp: 170, time: 12, image: 'rec_cookie' },
-        { id: 'fish', group: 'recipe', name: L('ماهی', 'Fish', 'Balık'), mode: 'fan', temp: 180, time: 20, image: 'rec_fish' },
-        { id: 'lasagna', group: 'recipe', name: L('لازانیا', 'Lasagna'), mode: 'conv', temp: 190, time: 35, image: 'rec_lasagna' },
-        { id: 'veg', group: 'recipe', name: L('سبزیجات کبابی', 'Roasted vegetables', 'Közlenmiş sebze'), mode: 'grillfan', temp: 210, time: 25, image: 'rec_veg' },
+        /* recipes: cat = filter chip of the recipe grid; desc = the story on the cooking setup */
+        { id: 'bread', cat: 'bread', group: 'recipe', name: L('نان خانگی', 'Homemade bread', 'Ev ekmeği'), mode: 'steamfan', temp: 210, time: 30, image: 'rec_bread', steam: 'low', desc: L('پوسته‌ی طلایی و ترد، مغز نرم و پفکی؛ بخار ملایم اول پخت نان را مثل نانوایی بالا می‌آورد.', 'Golden crackling crust, soft airy crumb: a breath of steam lifts it like a bakery loaf.', 'Altın çıtır kabuk, yumuşak iç: buhar ekmeği fırın gibi kabartır.') },
+        { id: 'barbari', cat: 'bread', group: 'recipe', name: L('نان بربری', 'Barbari bread', 'Barbari ekmeği'), mode: 'conv', temp: 240, time: 14, image: 'rec_barbari', desc: L('نان کشیده‌ی ایرانی با رویه‌ی رُب و کنجد؛ حرارت بالا و پایین برای شیارهای طلایی و برشته.', 'Long Persian flatbread with a sesame glaze; top and bottom heat for deep golden ridges.', 'Susamlı uzun İran ekmeği; altın rengi çıtır sırtlar.') },
+        { id: 'baguette', cat: 'bread', group: 'recipe', name: L('باگت', 'Baguette', 'Baget'), mode: 'steamfan', temp: 230, time: 22, image: 'rec_baguette', steam: 'medium', desc: L('باگت فرانسوی با پوسته‌ی شکننده که زیر دست صدا می‌دهد؛ بخار، راز براقی رویه است.', 'French baguette with a shattering crust; steam is the secret of the glossy top.', 'Kıtır kabuklu Fransız baget; parlaklığın sırrı buhar.') },
+        { id: 'croissant', cat: 'bread', group: 'recipe', name: L('کروسان', 'Croissant', 'Kruvasan'), mode: 'fan', temp: 190, time: 18, image: 'rec_croissant', desc: L('لایه‌لایه، کره‌ای و پوک؛ هوای داغ هر لایه را جدا و طلایی می‌کند.', 'Flaky, buttery layers; hot air puffs and gilds every single one.', 'Kat kat, tereyağlı; sıcak hava her katı kabartır.') },
+        { id: 'focaccia', cat: 'bread', group: 'recipe', name: L('فوکاچا', 'Focaccia', 'Focaccia'), mode: 'conv', temp: 220, time: 22, image: 'rec_focaccia', desc: L('نان ایتالیایی با روغن زیتون، رزماری و گوجه‌گیلاسی؛ کف ترد و داخل اسفنجی.', 'Italian olive-oil bread with rosemary and cherry tomatoes; crisp base, spongy inside.', 'Zeytinyağlı, biberiyeli İtalyan ekmeği.') },
 
-        { id: 'af_fries', group: 'airfryer', name: L('سیب‌زمینی سرخ‌کرده', 'French fries', 'Patates kızartması'), mode: 'airfry', temp: 200, time: 20, image: 'af_fries' },
-        { id: 'af_wings', group: 'airfryer', name: L('بال مرغ', 'Chicken wings', 'Tavuk kanadı'), mode: 'airfry', temp: 200, time: 25, image: 'af_wings' },
-        { id: 'af_nuggets', group: 'airfryer', name: L('ناگت', 'Nuggets', 'Nugget'), mode: 'airfry', temp: 190, time: 15, image: 'af_nuggets' },
-        { id: 'af_veg', group: 'airfryer', name: L('سبزیجات ترد', 'Crispy vegetables', 'Çıtır sebze'), mode: 'airfry', temp: 190, time: 18, image: 'af_veg' },
-        { id: 'af_fish', group: 'airfryer', name: L('فیله ماهی', 'Fish fillet', 'Balık fileto'), mode: 'airfry', temp: 190, time: 14, image: 'af_fish' },
-        { id: 'af_pizza', group: 'airfryer', name: L('گرم کردن پیتزا', 'Reheat pizza', 'Pizza ısıtma'), mode: 'airfry', temp: 180, time: 6, image: 'af_pizza' },
+        { id: 'cake', cat: 'sweet', group: 'recipe', name: L('کیک اسفنجی', 'Sponge cake', 'Pandispanya'), mode: 'conv', temp: 175, time: 40, image: 'rec_cake', desc: L('کیک سبک و لطیف که یکنواخت پف می‌کند؛ در فر را تا ۲۵ دقیقه‌ی اول باز نکنید.', 'Light, tender sponge that rises evenly; keep the door closed for the first 25 minutes.', 'Hafif ve eşit kabaran kek; ilk 25 dakika kapağı açmayın.') },
+        { id: 'cookie', cat: 'sweet', group: 'recipe', name: L('کوکی شکلاتی', 'Chocolate cookies', 'Çikolatalı kurabiye'), mode: 'fan', temp: 170, time: 12, image: 'rec_cookie', desc: L('لبه‌های ترد و مغز نرم با تکه‌های شکلات آب‌شده؛ با فن، دو سینی هم‌زمان.', 'Crisp edges, chewy centres, melting chocolate; two trays at once with the fan.', 'Çıtır kenar, yumuşak iç; fanla iki tepsi birden.') },
+        { id: 'cheesecake', cat: 'sweet', group: 'recipe', name: L('چیزکیک', 'Baked cheesecake', 'Cheesecake'), mode: 'conv', temp: 160, time: 55, image: 'rec_cheesecake', desc: L('بافت مخملی و کرمی بدون ترک؛ حرارت ملایم و آرام، بعد استراحت در فر خاموش.', 'Velvety, creamy and crack-free: gentle heat, then a rest in the switched-off oven.', 'Kadife gibi, çatlamayan; düşük ısı ve dinlendirme.') },
+        { id: 'muffin', cat: 'sweet', group: 'recipe', name: L('مافین', 'Muffins', 'Muffin'), mode: 'fan', temp: 180, time: 22, image: 'rec_muffin', desc: L('مافین‌های گنبدی با رویه‌ی ترک‌خورده و داخل مرطوب؛ با بلوبری یا شکلات.', 'Tall domed muffins with a crackled top and moist crumb; blueberry or chocolate.', 'Kubbeli, nemli muffin; yaban mersini ya da çikolata.') },
+        { id: 'brownie', cat: 'sweet', group: 'recipe', name: L('براونی', 'Brownies', 'Brownie'), mode: 'conv', temp: 175, time: 25, image: 'rec_brownie', desc: L('شکلاتی و غلیظ با رویه‌ی براق و پوسته‌ای؛ کمی زودتر بیرون بیاورید تا مغزش نرم بماند.', 'Fudgy and rich with a shiny crackle top; take it out a little early for a soft heart.', 'Yoğun çikolatalı, parlak kabuklu; içi yumuşak kalsın.') },
+        { id: 'yazdi', cat: 'sweet', group: 'recipe', name: L('کیک یزدی', 'Yazdi cupcakes', 'Yazdi keki'), mode: 'conv', temp: 180, time: 20, image: 'rec_yazdi', desc: L('کیک یزدی با عطر هل و گلاب و رویه‌ی پسته؛ کلاهک طلایی و قلب نرم.', 'Persian cupcakes scented with cardamom and rosewater, topped with pistachio.', 'Kakule ve gül suyu kokulu, fıstıklı İran keki.') },
+        { id: 'applepie', cat: 'sweet', group: 'recipe', name: L('پای سیب', 'Apple pie', 'Elmalı turta'), mode: 'bottom', temp: 190, time: 45, image: 'rec_applepie', desc: L('خمیر کره‌ای و ترد با سیب و دارچین؛ حرارت پایین کف پای را خیس نمی‌گذارد.', 'Buttery crust, cinnamon apples; bottom heat keeps the base crisp, never soggy.', 'Tereyağlı hamur, tarçınlı elma; alttan ısı tabanı çıtır yapar.') },
 
-        { id: 'st_veg', group: 'steam', name: L('سبزیجات بخارپز', 'Steamed vegetables', 'Buharda sebze'), mode: 'steam', temp: 100, time: 15, image: 'st_veg', steam: 'high' },
-        { id: 'st_fish', group: 'steam', name: L('ماهی بخارپز', 'Steamed fish', 'Buharda balık'), mode: 'steam', temp: 90, time: 14, image: 'st_fish', steam: 'medium' },
-        { id: 'st_rice', group: 'steam', name: L('برنج', 'Rice', 'Pirinç'), mode: 'steam', temp: 100, time: 30, image: 'st_rice', steam: 'high' },
-        { id: 'st_eggs', group: 'steam', name: L('تخم‌مرغ', 'Eggs', 'Yumurta'), mode: 'steam', temp: 100, time: 12, image: 'st_eggs', steam: 'high' },
-        { id: 'st_reheat', group: 'steam', name: L('گرم کردن غذا', 'Reheat', 'Yeniden ısıtma'), mode: 'steamfan', temp: 120, time: 12, image: 'st_reheat', steam: 'medium' },
-        { id: 'st_dough', group: 'steam', name: L('ورآوردن خمیر', 'Dough proofing', 'Hamur mayalama'), mode: 'steam', temp: 38, time: 40, image: 'st_dough', steam: 'low' },
+        { id: 'chicken', cat: 'meat', group: 'recipe', name: L('مرغ بریان', 'Roast chicken', 'Fırın tavuk'), mode: 'grillfan', temp: 200, time: 60, image: 'rec_chicken', desc: L('پوست طلایی و ترد، گوشت آب‌دار؛ گریل و فن مرغ را از هر طرف یکنواخت بریان می‌کنند.', 'Crackling golden skin, juicy meat; grill and fan roast it evenly from every side.', 'Altın çıtır deri, sulu et; ızgara ve fan her yandan pişirir.') },
+        { id: 'drumsticks', cat: 'meat', group: 'recipe', name: L('ران مرغ زعفرانی', 'Saffron drumsticks', 'Safranlı baget'), mode: 'grillfan', temp: 200, time: 40, image: 'rec_drumsticks', desc: L('ران مرغ با زعفران، لیمو و پیاز؛ رویه‌ی کاراملی و داخل لطیف.', 'Drumsticks in saffron, lemon and onion; caramelised outside, tender inside.', 'Safran ve limonlu tavuk but; dışı karamelize.') },
+        { id: 'kabab', cat: 'meat', group: 'recipe', name: L('کباب تابه‌ای', 'Oven kabab', 'Fırın kebabı'), mode: 'grill', temp: 240, time: 18, image: 'rec_kabab', desc: L('کباب تابه‌ای ایرانی با گوجه‌ی کبابی؛ گریل داغ برای رنگ و عطر زغالی.', 'Persian pan kabab with charred tomatoes; a fierce grill for colour and smoky aroma.', 'Közlenmiş domatesli İran kebabı; güçlü ızgara.') },
+        { id: 'shank', cat: 'meat', group: 'recipe', name: L('ماهیچه', 'Lamb shank', 'Kuzu incik'), mode: 'conv', temp: 160, time: 150, image: 'rec_shank', desc: L('پخت آرام و طولانی تا گوشت خودش از استخوان جدا شود؛ با سس پیاز و زعفران.', 'Slow and low until the meat falls off the bone; with a saffron-onion sauce.', 'Kemikten ayrılana kadar yavaş pişmiş kuzu incik.') },
+        { id: 'roastbeef', cat: 'meat', group: 'recipe', name: L('رست‌بیف', 'Roast beef', 'Rosto'), mode: 'fan', temp: 190, time: 50, image: 'rec_roastbeef', desc: L('رویه‌ی برشته و مغز صورتی و آب‌دار؛ ۱۰ دقیقه استراحت قبل از برش فراموش نشود.', 'Seared crust, rosy juicy centre; let it rest 10 minutes before slicing.', 'Dışı kızarmış, içi pembe; dilimlemeden önce dinlendirin.') },
+        { id: 'meatballs', cat: 'meat', group: 'recipe', name: L('کوفته‌قلقلی', 'Meatballs', 'Köfte'), mode: 'fan', temp: 200, time: 25, image: 'rec_meatballs', desc: L('کوفته‌های کوچک و آب‌دار در سس گوجه؛ بدون سرخ کردن و بدون پاشیدن روغن.', 'Juicy little meatballs in tomato sauce, no frying, no splatter.', 'Domates soslu sulu köfteler; kızartmadan.') },
+        { id: 'turkey', cat: 'meat', group: 'recipe', name: L('بوقلمون', 'Roast turkey', 'Hindi'), mode: 'fan', temp: 170, time: 180, image: 'rec_turkey', desc: L('بوقلمون کامل برای مهمانی؛ هوای داغ آرام آن را تا استخوان می‌پزد و پوستش را طلایی می‌کند.', 'A whole turkey for the feast: gentle hot air cooks it through and turns the skin golden.', 'Sofralık bütün hindi; yavaş sıcak hava ile altın rengi.') },
 
-        { id: 'df_meat', group: 'defrost', name: L('گوشت قرمز', 'Red meat', 'Kırmızı et'), mode: 'defrost', time: 13, perKg: 26, weight: 0.5, image: 'df_meat' },
-        { id: 'df_poultry', group: 'defrost', name: L('مرغ', 'Poultry', 'Tavuk'), mode: 'defrost', time: 30, perKg: 30, weight: 1, image: 'df_poultry' },
-        { id: 'df_fish', group: 'defrost', name: L('ماهی و میگو', 'Fish & seafood', 'Balık'), mode: 'defrost', time: 9, perKg: 18, weight: 0.5, image: 'df_fish' },
-        { id: 'df_bread', group: 'defrost', name: L('نان', 'Bread', 'Ekmek'), mode: 'defrost', time: 6, perKg: 12, weight: 0.5, image: 'df_bread' },
-        { id: 'df_cake', group: 'defrost', name: L('کیک و شیرینی', 'Cake & pastry', 'Kek, pasta'), mode: 'defrost', time: 8, perKg: 16, weight: 0.5, image: 'df_cake' },
+        { id: 'fish', cat: 'fish', group: 'recipe', name: L('ماهی شکم‌پر', 'Stuffed fish', 'Dolma balık'), mode: 'fan', temp: 180, time: 25, image: 'rec_fish', desc: L('ماهی کامل با سبزی، لیمو و سیر؛ گوشت سفید و لطیف که پوسته پوسته جدا می‌شود.', 'Whole fish filled with herbs, lemon and garlic; tender white flakes.', 'Otlu, limonlu bütün balık; yumuşacık beyaz et.') },
+        { id: 'salmon', cat: 'fish', group: 'recipe', name: L('سالمون', 'Salmon fillet', 'Somon'), mode: 'fan', temp: 190, time: 15, image: 'rec_salmon', desc: L('فیله‌ی سالمون با عسل و لیمو؛ بیرون کاراملی، داخل صورتی و کره‌ای.', 'Honey-lemon salmon: glazed outside, buttery and pink inside.', 'Ballı limonlu somon; dışı sırlı, içi pembe.') },
+        { id: 'shrimp', cat: 'fish', group: 'recipe', name: L('میگو سیر و کره', 'Garlic shrimp', 'Sarımsaklı karides'), mode: 'grill', temp: 220, time: 8, image: 'rec_shrimp', desc: L('میگوهای درشت با سیر، کره و جعفری؛ چند دقیقه زیر گریل، صورتی و آب‌دار.', 'Plump shrimp with garlic butter and parsley; a few minutes under the grill.', 'Tereyağlı sarımsaklı karides; birkaç dakika ızgara.') },
 
-        { id: 'descale', group: 'service', name: L('رسوب‌زدایی', 'Descaling', 'Kireç çözme'), mode: 'steam', temp: 90, time: 20, image: 'set_descale', steam: 'high' },
+        { id: 'pizza', cat: 'pasta', group: 'recipe', name: L('پیتزا', 'Pizza', 'Pizza'), mode: 'pizza', temp: 220, time: 15, image: 'rec_pizza', desc: L('کف ترد و برشته، پنیر کش‌دار و حباب‌دار؛ حرارت پایین و فن مثل تنور پیتزا.', 'Crisp blistered base and bubbling stretchy cheese, like a pizza oven.', 'Çıtır taban, uzayan peynir; pizza fırını gibi.') },
+        { id: 'lasagna', cat: 'pasta', group: 'recipe', name: L('لازانیا', 'Lasagna', 'Lazanya'), mode: 'conv', temp: 190, time: 35, image: 'rec_lasagna', desc: L('لایه‌های پاستا، سس گوشت و بشامل با رویه‌ی پنیری طلایی و حباب‌دار.', 'Layers of pasta, ragù and béchamel under a bubbling golden cheese crust.', 'Kat kat makarna, kıymalı sos ve beşamel.') },
+        { id: 'pasta', cat: 'pasta', group: 'recipe', name: L('ماکارونی فری', 'Pasta bake', 'Fırın makarna'), mode: 'conv', temp: 200, time: 25, image: 'rec_pasta', desc: L('پنه با سس خامه‌ای و پنیر موزارلا؛ گوشه‌های ترد که همه سرش دعوا می‌کنند.', 'Creamy penne under mozzarella, with the crispy corners everyone fights over.', 'Kremalı, mozzarellalı fırın makarna.') },
+        { id: 'quiche', cat: 'pasta', group: 'recipe', name: L('کیش', 'Quiche', 'Kiş'), mode: 'bottom', temp: 190, time: 35, image: 'rec_quiche', desc: L('پای فرانسوی با تخم‌مرغ، خامه، اسفناج و پنیر؛ کف ترد و مغز لرزان.', 'French tart of egg, cream, spinach and cheese; crisp base, silky set filling.', 'Yumurta, krema ve ıspanaklı Fransız tartı.') },
+
+        { id: 'veg', cat: 'veg', group: 'recipe', name: L('سبزیجات کبابی', 'Roasted vegetables', 'Közlenmiş sebze'), mode: 'grillfan', temp: 210, time: 25, image: 'rec_veg', desc: L('سبزیجات رنگارنگ با لبه‌های کاراملی؛ فقط روغن زیتون، نمک و آویشن.', 'Colourful vegetables with caramelised edges: just olive oil, salt and thyme.', 'Kenarları karamelize renkli sebzeler.') },
+        { id: 'potato', cat: 'veg', group: 'recipe', name: L('سیب‌زمینی تنوری', 'Roast potatoes', 'Fırın patates'), mode: 'fan', temp: 210, time: 40, image: 'rec_potato', desc: L('بیرون ترد و طلایی، داخل مثل پوره؛ با رزماری و سیر.', 'Crunchy golden outside, fluffy inside, with rosemary and garlic.', 'Dışı çıtır, içi pamuk gibi; biberiye ve sarımsak.') },
+        { id: 'tahchin', cat: 'veg', group: 'recipe', name: L('ته‌چین', 'Tahchin', 'Tahçin'), mode: 'bottom', temp: 190, time: 80, image: 'rec_tahchin', desc: L('ته‌چین زعفرانی با ته‌دیگ طلایی و ترد؛ حرارت پایین، راز ته‌دیگ یکدست است.', 'Saffron rice cake with a golden crunchy tahdig; bottom heat is the secret.', 'Safranlı pilav keki; altın çıtır tahdig.') },
+        { id: 'kuku', cat: 'veg', group: 'recipe', name: L('کوکو سبزی', 'Kuku sabzi', 'Kuku sebzi'), mode: 'conv', temp: 180, time: 30, image: 'rec_kuku', desc: L('کوکوی پرسبزی با گردو و زرشک؛ در فر، پف‌دار و بدون روغن اضافه.', 'Herb frittata with walnuts and barberries; fluffy in the oven, no extra oil.', 'Cevizli, kuşüzümlü otlu omlet.') },
+        { id: 'gratin', cat: 'veg', group: 'recipe', name: L('گراتن سیب‌زمینی', 'Potato gratin', 'Patates graten'), mode: 'conv', temp: 180, time: 50, image: 'rec_gratin', desc: L('ورقه‌های نازک سیب‌زمینی در خامه و پنیر؛ آخر کار چند دقیقه گریل برای رویه‌ی طلایی.', 'Thin potato slices in cream and cheese; finish under the grill for a golden top.', 'Kremalı, peynirli ince patates dilimleri.') },
+        { id: 'peppers', cat: 'veg', group: 'recipe', name: L('دلمه فلفل', 'Stuffed peppers', 'Biber dolması'), mode: 'fan', temp: 180, time: 45, image: 'rec_peppers', desc: L('فلفل‌های رنگی پر از برنج، گوشت و سبزی؛ پوست کمی کبابی و داخل آب‌دار.', 'Colourful peppers filled with rice, meat and herbs; lightly charred, juicy inside.', 'Pirinçli, kıymalı renkli biber dolması.') },
+
+        { id: 'af_fries', group: 'airfryer', name: L('سیب‌زمینی سرخ‌کرده', 'French fries', 'Patates kızartması'), mode: 'airfry', temp: 200, time: 20, image: 'af_fries', desc: L('ترد و طلایی مثل سرخ‌کن، با یک قاشق روغن؛ وسط پخت یک بار تکان دهید.', 'Crisp and golden like a deep fryer with one spoon of oil; shake once halfway.', 'Bir kaşık yağla fritöz gibi çıtır; yarıda bir kez karıştırın.') },
+        { id: 'af_wings', group: 'airfryer', name: L('بال مرغ', 'Chicken wings', 'Tavuk kanadı'), mode: 'airfry', temp: 200, time: 25, image: 'af_wings', desc: L('بال مرغ ترد و آب‌دار با پوست پفکی؛ بعد از پخت با سس دلخواه بپوشانید.', 'Crunchy, juicy wings with blistered skin; toss in your favourite sauce.', 'Çıtır, sulu kanatlar; sevdiğiniz sosla karıştırın.') },
+        { id: 'af_nuggets', group: 'airfryer', name: L('ناگت', 'Nuggets', 'Nugget'), mode: 'airfry', temp: 190, time: 15, image: 'af_nuggets', desc: L('ناگت یخ‌زده مستقیم از فریزر؛ بیرون ترد، داخل داغ و نرم.', 'Straight from the freezer: crunchy outside, hot and tender inside.', 'Dondurucudan doğrudan; dışı çıtır, içi yumuşak.') },
+        { id: 'af_veg', group: 'airfryer', name: L('سبزیجات ترد', 'Crispy vegetables', 'Çıtır sebze'), mode: 'airfry', temp: 190, time: 18, image: 'af_veg', desc: L('کلم بروکلی، کدو و فلفل با لبه‌های برشته؛ سالم، سریع و خوش‌رنگ.', 'Broccoli, courgette and peppers with toasty edges; quick, healthy, vibrant.', 'Kenarları kızarmış brokoli, kabak ve biber.') },
+        { id: 'af_fish', group: 'airfryer', name: L('فیله ماهی', 'Fish fillet', 'Balık fileto'), mode: 'airfry', temp: 190, time: 14, image: 'af_fish', desc: L('فیله‌ی ماهی با پوشش پانکو؛ ترد مثل سوخاری، بدون بوی روغن.', 'Panko-crusted fish fillet, crunchy like fried, with no oil smell.', 'Panko kaplı çıtır balık fileto.') },
+        { id: 'af_pizza', group: 'airfryer', name: L('گرم کردن پیتزا', 'Reheat pizza', 'Pizza ısıtma'), mode: 'airfry', temp: 180, time: 6, image: 'af_pizza', desc: L('پیتزای دیروز دوباره ترد می‌شود؛ پنیر آب می‌شود و کف خیس نمی‌شود.', 'Yesterday’s pizza crisps up again: melted cheese, never a soggy base.', 'Dünkü pizza yeniden çıtır; peynir erir.') },
+
+        { id: 'st_veg', group: 'steam', name: L('سبزیجات بخارپز', 'Steamed vegetables', 'Buharda sebze'), mode: 'steam', temp: 100, time: 15, image: 'st_veg', steam: 'high', desc: L('سبزیجات خوش‌رنگ و ترد با همه‌ی ویتامین‌ها؛ بدون آب‌پز شدن و بی‌مزه شدن.', 'Bright, crisp-tender vegetables that keep every vitamin; no boiling away the taste.', 'Vitaminini koruyan canlı renkli sebzeler.') },
+        { id: 'st_fish', group: 'steam', name: L('ماهی بخارپز', 'Steamed fish', 'Buharda balık'), mode: 'steam', temp: 90, time: 14, image: 'st_fish', steam: 'medium', desc: L('ماهی لطیف و مرطوب که هرگز خشک نمی‌شود؛ با زنجبیل، لیمو و سبزی.', 'Delicate, moist fish that never dries out; with ginger, lemon and herbs.', 'Asla kurumayan nemli balık; zencefil ve limonla.') },
+        { id: 'st_rice', group: 'steam', name: L('برنج', 'Rice', 'Pirinç'), mode: 'steam', temp: 100, time: 30, image: 'st_rice', steam: 'high', desc: L('برنج دانه‌دانه و قد کشیده بدون ته گرفتن؛ آب و برنج را در سینی بریزید.', 'Fluffy separate grains, never stuck to the pot; rice and water in the tray.', 'Tane tane pirinç, asla yapışmaz.') },
+        { id: 'st_eggs', group: 'steam', name: L('تخم‌مرغ', 'Eggs', 'Yumurta'), mode: 'steam', temp: 100, time: 12, image: 'st_eggs', steam: 'high', desc: L('تخم‌مرغ دقیقاً همان‌طور که دوست دارید؛ عسلی یا سفت، بدون ترک خوردن پوست.', 'Eggs exactly how you like them, soft or hard, without cracked shells.', 'İstediğiniz kıvamda yumurta, kabuk çatlamaz.') },
+        { id: 'st_reheat', group: 'steam', name: L('گرم کردن غذا', 'Reheat', 'Yeniden ısıtma'), mode: 'steamfan', temp: 120, time: 12, image: 'st_reheat', steam: 'medium', desc: L('غذای مانده مثل تازه گرم می‌شود؛ بخار رطوبت را برمی‌گرداند و هوای داغ گرما را.', 'Leftovers taste freshly made: steam brings back moisture, hot air the heat.', 'Artan yemekler taze gibi ısınır.') },
+        { id: 'st_dough', group: 'steam', name: L('ورآوردن خمیر', 'Dough proofing', 'Hamur mayalama'), mode: 'steam', temp: 38, time: 40, image: 'st_dough', steam: 'low', desc: L('گرمای ملایم و مرطوب برای ورآمدن سریع و یکنواخت خمیر نان و پیتزا.', 'Gentle moist warmth for a fast, even rise of bread and pizza dough.', 'Hamurun hızlı ve eşit mayalanması için ılık nem.') },
+
+        { id: 'df_meat', group: 'defrost', name: L('گوشت قرمز', 'Red meat', 'Kırmızı et'), mode: 'defrost', time: 13, perKg: 26, weight: 0.5, image: 'df_meat', desc: L('یخ‌زدایی آرام با گردش هوا، بدون پختن لبه‌ها؛ زمان با وزن تنظیم می‌شود.', 'Gentle air defrosting that never cooks the edges; time follows the weight.', 'Kenarları pişirmeden nazik buz çözme.') },
+        { id: 'df_poultry', group: 'defrost', name: L('مرغ', 'Poultry', 'Tavuk'), mode: 'defrost', time: 30, perKg: 30, weight: 1, image: 'df_poultry', desc: L('مرغ کامل یا تکه‌ای، یکنواخت و بهداشتی؛ وسط کار برگردانید.', 'Whole or in pieces, evenly and hygienically; turn it over halfway.', 'Bütün ya da parça tavuk, eşit şekilde.') },
+        { id: 'df_fish', group: 'defrost', name: L('ماهی و میگو', 'Fish & seafood', 'Balık'), mode: 'defrost', time: 9, perKg: 18, weight: 0.5, image: 'df_fish', desc: L('ماهی و میگو بدون از دست دادن بافت لطیف و آب طبیعی‌شان.', 'Fish and seafood keep their delicate texture and natural juices.', 'Deniz ürünleri dokusunu korur.') },
+        { id: 'df_bread', group: 'defrost', name: L('نان', 'Bread', 'Ekmek'), mode: 'defrost', time: 6, perKg: 12, weight: 0.5, image: 'df_bread', desc: L('نان یخ‌زده مثل تازه نرم می‌شود؛ برای ترد شدن، دو دقیقه هوای داغ بدهید.', 'Frozen bread turns soft as fresh; two minutes of hot air for a crisp crust.', 'Donmuş ekmek taze gibi yumuşar.') },
+        { id: 'df_cake', group: 'defrost', name: L('کیک و شیرینی', 'Cake & pastry', 'Kek, pasta'), mode: 'defrost', time: 8, perKg: 16, weight: 0.5, image: 'df_cake', desc: L('کیک و شیرینی بدون آب انداختن و بدون آب شدن خامه.', 'Cakes and pastries thaw without sweating or melting the cream.', 'Kek ve pastalar kremayı eritmeden çözülür.') },
+
+        { id: 'descale', group: 'service', name: L('رسوب‌زدایی', 'Descaling', 'Kireç çözme'), mode: 'steam', temp: 90, time: 20, image: 'set_descale', steam: 'high', desc: L('رسوب‌های مخزن و مسیر بخار شسته می‌شود تا بخار همیشه تمیز و قوی بماند.', 'Cleans scale from the tank and steam path so the steam stays clean and strong.', 'Buhar yolunu kireçten temizler.') },
       ],
 
       /* Screens (nodes). on = { trigger: { to, action, arg } }.
@@ -77,7 +107,7 @@
         },
         splash: {
           type: 'splash', title: L('لوگوی روشن شدن', 'Power-on logo'), x: 300, y: 120,
-          params: { image: 'logo', text: L('', ''), duration: 1.8 },
+          params: { image: 'logo', text: L('Bingo', 'Bingo'), duration: 2.6 },
           on: { timeout: { to: 'home' } },
         },
         set_ktimer: {
@@ -113,7 +143,14 @@
         },
         recipes: {
           type: 'menu', title: L('دستور پخت', 'Recipes'), x: 960, y: 0,
-          params: { layout: 'grid', source: 'programs:recipe', header: L('دستور پخت', 'Recipe', 'Tarifler') },
+          params: {
+            layout: 'grid', cols: 4, source: 'programs:recipe', header: L('دستور پخت', 'Recipe', 'Tarifler'),
+            categories: [
+              { id: 'bread', label: L('نان', 'Bread', 'Ekmek') }, { id: 'sweet', label: L('کیک و شیرینی', 'Cakes & sweets', 'Tatlılar') },
+              { id: 'meat', label: L('گوشت و مرغ', 'Meat & poultry', 'Et ve tavuk') }, { id: 'fish', label: L('ماهی و میگو', 'Fish & seafood', 'Deniz ürünleri') },
+              { id: 'pasta', label: L('پیتزا و پاستا', 'Pizza & pasta', 'Pizza ve makarna') }, { id: 'veg', label: L('سبزیجات و ایرانی', 'Vegetables & Persian', 'Sebze ve İran') },
+            ],
+          },
           on: { pick: { to: 'setup', action: 'select_program' } },
         },
         airfryer: {

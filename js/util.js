@@ -130,6 +130,8 @@
     back: { fa: 'بازگشت', en: 'Back', tr: 'Geri' },
     home: { fa: 'خانه', en: 'Home', tr: 'Ana sayfa' },
     favAdd: { fa: 'به علاقه‌مندی‌ها اضافه شد', en: 'Added to favourites', tr: 'Favorilere eklendi' },
+    inFav: { fa: 'در مورد علاقه‌ها ✓', en: 'In favourites ✓', tr: 'Favorilerde ✓' },
+    favDel: { fa: 'از علاقه‌مندی‌ها برداشته شد', en: 'Removed from favourites', tr: 'Favorilerden çıkarıldı' },
     favFull: { fa: 'جای خالی نیست', en: 'Favourites are full', tr: 'Favoriler dolu' },
     locked: { fa: 'قفل کودک فعال است', en: 'Child lock is on', tr: 'Çocuk kilidi açık' },
     unlockHint: { fa: 'برای باز کردن قفل، ۳ ثانیه نگه دارید', en: 'Hold for 3 seconds to unlock', tr: 'Açmak için 3 sn basılı tutun' },

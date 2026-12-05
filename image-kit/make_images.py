@@ -29,6 +29,7 @@ GLOW = {'home_resume', 'pr_keepwarm', 'chef', 'mode_airfry', 'mode_steam', 'mode
 FAN = {'mode_fan': (33, 165, 160), 'mode_pizza': (23, 124, 119), 'mode_grillfan': (33, 148, 147), 'mode_defrost': (24, 132, 131)}
 # ^ glowing fan in the image centre: (radius of its hub, radius in which only hub and blades are solid (the rest is
 #   light), radius of the part that turns in the app).  It is also saved as two layers: <key>_base and <key>_blades
+LIGHT = {'ic_steam'}                                  # glowing subject on black: alpha is simply its brightness
 TRIM = {'pr_dough': 95}                               # remove a thin drawn outline around a bright subject
 NO_HOLES = {'home_cook', 'ic_temp'}                    # the black window / tube belongs to the subject
 PAIR = ('home_lamp_off', 'home_lamp_on')               # transparent PNGs on the same canvas; the first is fitted to the second
@@ -67,6 +68,12 @@ def cut(path, key):
         return np.dstack([px[..., :3] * px[..., 3:], px[..., 3]])
     c = np.asarray(img.convert('RGB')).astype(np.float64) / 255
     m = c.max(2) * 255
+    if key in LIGHT:
+        soft = np.stack([nd.gaussian_filter(c[..., i], 0.8) for i in range(3)], 2)
+        a = smooth(soft.max(2) * 255, 8, 200) * 0.25 + np.clip((soft.max(2) * 255 - 8) / 140, 0, 1) * 0.75
+        a = np.where(background(nd.gaussian_filter(m, 0.7) <= DARK, key), 0, a)
+        col = np.clip(c / np.maximum(c.max(2, keepdims=True), 1e-3), 0, 1) * np.clip(c.max(2, keepdims=True) / np.maximum(a[..., None], 1e-3), 0, 1)
+        return np.dstack([col * a[..., None], a])
     solid = ~background(nd.gaussian_filter(m, 0.7) <= DARK, key)
     if key in GLOW:
         sat = (c.max(2) - c.min(2)) / np.maximum(c.max(2), 1e-6)
@@ -279,7 +286,7 @@ def main():
                 '(window.App = window.App || {}).pictures = ' + json.dumps(pictures, indent=2) + ';\n'
                 '/* Pictures with a turning fan: two layers; centre (x, y) and size of the fan in % of the picture. */\n'
                 'window.App.fans = ' + json.dumps(fans, indent=2) + ';\n')
-    print(len(pictures), 'pictures,', sum(os.path.getsize(os.path.join(WEB, k + '.webp')) for k in pictures) // 1024, 'KB webp in total')
+    print(len(pictures), 'pictures,', sum(os.path.getsize(os.path.join(ROOT, v)) for v in pictures.values() if os.path.exists(os.path.join(ROOT, v))) // 1024, 'KB webp in total')
 
 
 if __name__ == '__main__':

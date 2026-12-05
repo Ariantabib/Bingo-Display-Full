@@ -1,16 +1,16 @@
 # پرامت‌های ساخت تصاویر MIX+ Bingo
 
-برای **34 تصویر جدیدی** که منوی کامل بینگو لازم دارد، اینجا یک پرامت کامل و جدا هست. هر پرامت همه‌چیز را در خودش دارد (شکل، سبک، رنگ، نور، زاویه و پس‌زمینه‌ی مشکی) و لازم نیست چیزی به آن اضافه کنید. سبک همه‌ی پرامت‌ها دقیقاً همان سبک تصاویر روتاری است، تا تصاویر قدیمی و جدید کنار هم یکدست باشند.
+**۳۴ تصویر قبلی همه ساخته و نهایی شده‌اند.** پرامت‌هایشان برای مرجع در پایین همین فایل (بخش [تصاویر ساخته‌شده](#done)) جمع شده‌اند.
 
-> **فعلاً** هر جا تصویر جدید هنوز ساخته نشده، شبیه‌ساز به‌جایش عکس مشابهی از روتاری نشان می‌دهد (در تب «تصاویر» با برچسب «موقت: عکس …» دیده می‌شود). همین‌که عکس جدید را در `image-kit/new` بگذارید، جایگزین می‌شود.
->
-> عکس‌های **منوی اصلی** (۷ کارت و پس‌زمینه) همان عکس‌های قبلی خودتان در `Bingo Display` هستند و پرامت ندارند.
+حالا منوی دستور پخت ۳۲ غذا در ۶ دسته دارد. برای **۲۵ تصویر تازه** پرامت کامل اینجاست: عکس اصلی کارت «دستور پخت» در منوی اصلی (بدون نوشته‌ی MIX+ Recipe) و عکس ۲۴ غذای جدید. هر پرامت همه‌چیز را در خودش دارد و سبکش دقیقاً همان سبک عکس‌های فعلی دستور پخت است (همان زاویه، نور و پس‌زمینه‌ی مشکی).
+
+> **فعلاً** هر جا عکس غذای جدید هنوز ساخته نشده، شبیه‌ساز به‌جایش عکس مشابهی نشان می‌دهد (ستون «الان به‌جایش»). همین‌که عکس جدید را در `image-kit/new` بگذارید، جایگزین می‌شود.
 
 ## روش کار
 1. پرامت هر تصویر را از داخل کادرش کپی کنید و در **Nano Banana** (Gemini) بچسبانید. پرامت‌ها انگلیسی‌اند، چون مدل‌های عکس انگلیسی را دقیق‌تر می‌فهمند.
-2. اگر عکس مرجع می‌خواهید، عکس موقتی که الان نشان داده می‌شود را از `image-kit/cutout` ضمیمه کنید (اختیاری). برای سه حالت پخت جدید، بهتر است `mode_grillfan.png` را ضمیمه کنید تا قالب فر دقیقاً همان بماند.
-3. عکس را **مربع (1:1)** و حداقل 1024×1024 بسازید. اگر ابزار گفت پرامت طولانی است، اول بخش `QUALITY` را حذف کنید.
-4. عکس را **دقیقاً با همان نامی** که بالای هر پرامت نوشته شده در پوشه‌ی **`image-kit/new`** ذخیره کنید (مثلاً `af_fries.png`). پسوند باید `.png` یا `.jpg` با حروف کوچک باشد.
+2. برای یکدست ماندن سبک، یکی از عکس‌های فعلی دستور پخت (مثلاً `image-kit/cutout/rec_lasagna.png` یا `rec_cake.png`) را به‌عنوان مرجع ضمیمه کنید (اختیاری). برای عکس کارت منوی اصلی، عکس فعلی `assets/home/recipe.webp` را ضمیمه کنید.
+3. عکس غذاها را **مربع (1:1)** و حداقل 1024×1024 بسازید؛ عکس کارت منوی اصلی **۴:۳** است. اگر ابزار گفت پرامت طولانی است، اول بخش `QUALITY` را حذف کنید.
+4. عکس را **دقیقاً با همان نامی** که بالای هر پرامت نوشته شده در پوشه‌ی **`image-kit/new`** ذخیره کنید (مثلاً `rec_tahchin.png`). پسوند باید `.png` یا `.jpg` با حروف کوچک باشد.
 5. شبیه‌ساز را **روی کامپیوتر خودتان** با `F5` تازه کنید. عکس جدید خودکار جای قبلی می‌نشیند.
 6. برای سایت آنلاین، عکس باید نهایی شود (بخش [نهایی کردن عکس‌ها](#final)).
 
@@ -30,7 +30,7 @@
 
 ## نهایی کردن عکس‌ها
 ابزار `make_images.py` پس‌زمینه‌ی مشکی را شفاف می‌کند، نور و هاله‌ها را نیمه‌شفاف نگه می‌دارد، اندازه‌ی همه را یکدست می‌کند و PNG و WebP می‌سازد:
-1. عکس را با نام درست (مثلاً `af_fries.jpg`) از `new` به `originals` منتقل کنید.
+1. عکس را با نام درست (مثلاً `rec_tahchin.jpg`) از `new` به `originals` منتقل کنید.
 2. در پوشه‌ی پروژه این دستور را اجرا کنید:
 
 ```powershell
@@ -46,34 +46,1153 @@ python image-kit/make_home.py
 4. شماره‌ی `?v=` را در `index.html` عوض کنید، بعد کامیت و پوش کنید.
 
 ## نکته‌ها
-- **نام فایل:** ویندوز معمولاً پسوند را پنهان می‌کند. اگر پسوند را نمی‌بینید، موقع تغییر نام فقط بنویسید `af_fries`، وگرنه نام فایل `af_fries.png.png` می‌شود. اگر پسوند `.jpeg` شد، آن را به `.jpg` تغییر دهید.
+- **نام فایل:** ویندوز معمولاً پسوند را پنهان می‌کند. اگر پسوند را نمی‌بینید، موقع تغییر نام فقط بنویسید `rec_tahchin`، وگرنه نام فایل `rec_tahchin.png.png` می‌شود. اگر پسوند `.jpeg` شد، آن را به `.jpg` تغییر دهید.
 - **پس‌زمینه:** باید مشکی خالص باشد، چون ابزار نهایی‌سازی مشکی را شفاف می‌کند. خاکستریِ واضح را با [پرامت‌های اصلاح](#fix) درست کنید.
 - **اولویت:** اگر قبلاً عکسی را از تب «تصاویر» گذاشته‌اید، همان نشان داده می‌شود. برای دیدن عکس پوشه‌ی `new`، در آن تب «بازگشت به دمو» را بزنید.
-- **فن چرخان:** در `mode_airfry` و `mode_steamfan` فن روشن است. بعد از ساختن عکس، به Claude بگویید فنشان را مثل بقیه‌ی حالت‌ها چرخان کند (شعاع‌های `FAN` در `make_images.py`).
 - **نمایشگر بینگو:** صفحه‌ی 9×6 سانتی TFT تمام‌رنگی و لمسی است و تصاویر روی کارت‌های تیره نشان داده می‌شوند؛ پس‌زمینه‌ی مشکی بعد از نهایی شدن کاملاً شفاف می‌شود.
-- **آیکون‌های خطی:** دکمه‌های نوار بالا (برگشت، خانه، چراغ، قفل، تنظیمات، روشن/خاموش) و علامت‌های داخل دکمه‌ها با کد کشیده می‌شوند تا روی هر اندازه‌ای تیز بمانند؛ عکس لازم ندارند.
+
 
 ## فهرست
 
-**حالت‌های پخت جدید:** [هواپز](#p-mode-airfry) · [بخارپز](#p-mode-steam) · [بخار + هوای داغ](#p-mode-steamfan)
+**کارت منوی اصلی:** [دستور پخت (4:3)](#p-home-recipe)
 
-**هواپز (Air Fryer):** [سیب‌زمینی سرخ‌کرده](#p-af-fries) · [بال مرغ](#p-af-wings) · [ناگت](#p-af-nuggets) · [سبزیجات ترد](#p-af-veg) · [فیله ماهی](#p-af-fish) · [گرم کردن پیتزا](#p-af-pizza)
+**نان:** [نان بربری](#p-rec-barbari) · [باگت](#p-rec-baguette) · [کروسان](#p-rec-croissant) · [فوکاچا](#p-rec-focaccia)
 
-**بخارپز (Steam):** [سبزیجات بخارپز](#p-st-veg) · [ماهی بخارپز](#p-st-fish) · [برنج](#p-st-rice) · [تخم‌مرغ](#p-st-eggs) · [گرم کردن غذا](#p-st-reheat) · [ورآوردن خمیر](#p-st-dough)
+**کیک و شیرینی:** [چیزکیک](#p-rec-cheesecake) · [مافین](#p-rec-muffin) · [براونی](#p-rec-brownie) · [کیک یزدی](#p-rec-yazdi) · [پای سیب](#p-rec-applepie)
 
-**یخ‌زدایی (Defrost):** [گوشت قرمز](#p-df-meat) · [مرغ](#p-df-poultry) · [ماهی و میگو](#p-df-fish) · [نان](#p-df-bread) · [کیک و شیرینی](#p-df-cake)
+**گوشت و مرغ:** [ران مرغ زعفرانی](#p-rec-drumsticks) · [کباب تابه‌ای](#p-rec-kabab) · [ماهیچه](#p-rec-shank) · [رست‌بیف](#p-rec-roastbeef) · [کوفته‌قلقلی](#p-rec-meatballs) · [بوقلمون](#p-rec-turkey)
 
-**آیکون‌های تنظیمات:** [زبان](#p-set-lang) · [ساعت](#p-set-clock) · [تاریخ](#p-set-date) · [روشنایی صفحه](#p-set-bright) · [صدا](#p-set-sound) · [واحد دما](#p-set-unit) · [قفل کودک](#p-set-lock) · [رسوب‌زدایی](#p-set-descale) · [بازنشانی کارخانه](#p-set-reset)
+**ماهی و میگو:** [سالمون](#p-rec-salmon) · [میگو سیر و کره](#p-rec-shrimp)
 
-**آیکون‌های کوچک:** [میزان بخار](#p-ic-steam) · [مخزن آب](#p-ic-water) · [افزودن به مورد علاقه](#p-ic-heart) · [شروع فوری](#p-ic-play) · [شروع با تأخیر](#p-ic-delay)
+**پیتزا و پاستا:** [ماکارونی فری](#p-rec-pasta) · [کیش](#p-rec-quiche)
 
-**کمکی:** [پرامت‌های اصلاح](#fix)
+**سبزیجات و ایرانی:** [سیب‌زمینی تنوری](#p-rec-potato) · [ته‌چین](#p-rec-tahchin) · [کوکو سبزی](#p-rec-kuku) · [گراتن سیب‌زمینی](#p-rec-gratin) · [دلمه فلفل](#p-rec-peppers)
 
 ---
 
-# حالت‌های پخت جدید
+<a id="p-home-recipe"></a>
 
-سه حالت تازه‌ی بینگو، با همان قالب ثابت آیکون‌های حالت پخت روتاری (قاب سفید، المنت‌ها، فن). فقط وضعیت روشن و خاموش قطعه‌ها فرق می‌کند و بخار با رنگ آبی یخی نشان داده می‌شود.
+## ۱. کارت «دستور پخت» در منوی اصلی
+
+- **نام فایل:** `home_recipe.png` (یا `home_recipe.jpg`) در `image-kit/new`، مثل بقیه. برای نهایی شدن به Claude بگویید (عکس با نام `Recipe Bingo Display.jpg` در `originals/home` جایگزین و با `make_home.py` به ۴:۳ تبدیل می‌شود).
+- **محل نمایش:** کارت بزرگ وسط منوی اصلی (۳۴۴ × ۲۵۸ پیکسل)
+- **عوض می‌شود:** عکس فعلی که نوشته‌ی «MIX+ Recipe» دارد
+
+```text
+Create one ultra-realistic, cinematic 4:3 hero photograph for the "Recipes" card of the main menu of a luxury built-in oven's touch display.
+
+If a reference image is attached (the current recipe card), keep its mood, colours, camera and composition, but remove the glowing scroll with the text completely and use the centre piece described below instead.
+
+SCENE:
+A dark, elegant studio scene in deep navy-black (#05080D to #0B1220), like the other cards of the same menu: a glossy black surface in the lower third with soft mirror reflections, and a few faint bokeh specks of cold blue light high in the background.
+
+SUBJECT:
+- In the front, a gentle arc of six small transparent glass baking trays with thin glowing ice-blue edges (#9FE7FF), each holding one freshly cooked dish: a golden loaf of bread, a roast chicken, a pizza, a salmon fillet with vegetables, golden croissants and colourful roasted vegetables. The food is ultra-realistic, golden and appetising.
+- Above the trays, in the centre, a floating, glowing line icon drawn with light: an open recipe book with a chef's hat rising from its pages, made of smooth ice-blue neon strokes with a soft cyan glow (#00FFE9), like a hologram. It contains no letters, no writing and no symbols on its pages, only a few clean horizontal light lines that suggest text.
+- Thin, soft wisps of white steam rise from the hot dishes.
+
+LIGHT:
+Cool cyan and ice-blue rim light from behind, warm soft light on the food so it looks golden and delicious, strong contrast, very clean.
+
+COMPOSITION:
+4:3 landscape. The glowing book icon sits in the upper middle; the arc of trays fills the lower-middle two thirds of the width; generous dark space on the left and right so the card reads well when small. Everything sharp.
+
+AVOID:
+Any text, letters, words, numbers, logos, brand names, "MIX+", "Recipe" or any writing anywhere; scrolls or paper; hands or people; clutter; cartoon or illustration style; washed-out or grey blacks; blur, noise, watermark.
+
+FORMAT:
+4:3 landscape (for example 1600 x 1200 px), opaque.
+```
+
+<a id="p-rec-barbari"></a>
+
+## ۲. نان بربری
+
+- **نام فایل:** `rec_barbari.png` (یا `rec_barbari.jpg`)
+- **دسته:** نان
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `rec_bread`
+
+```text
+Create one ultra-realistic studio food photograph: a Persian barbari flatbread.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One long oval barbari flatbread, about three times longer than it is wide, lying diagonally from lower left to upper right.
+- Deep golden-brown glazed top with 6 parallel lengthwise grooves pressed into it, the ridges between them slightly darker and crisp.
+- Evenly sprinkled with white and black sesame seeds; the cut-free ends are rounded and puffed.
+Colours: deep gold and caramel brown with tiny cream and black seed dots.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-baguette"></a>
+
+## ۳. باگت
+
+- **نام فایل:** `rec_baguette.png` (یا `rec_baguette.jpg`)
+- **دسته:** نان
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `df_bread`
+
+```text
+Create one ultra-realistic studio food photograph: a French baguette.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One whole crusty French baguette lying diagonally from lower left to upper right, plus one thick diagonal slice leaning against its front.
+- Deep golden, shiny, crackled crust with 5 open diagonal score marks (ears) along the top.
+- The slice shows an airy, open, creamy-white crumb with irregular holes.
+Colours: deep gold and amber crust, creamy white crumb.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-croissant"></a>
+
+## ۴. کروسان
+
+- **نام فایل:** `rec_croissant.png` (یا `rec_croissant.jpg`)
+- **دسته:** نان
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `df_cake`
+
+```text
+Create one ultra-realistic studio food photograph: two butter croissants.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+Two plump butter croissants, one in front slightly overlapping the other behind it, both in the classic crescent shape.
+- Glossy, deeply golden, egg-washed surface with clearly visible spiral layers and flaky ridges.
+- The front croissant is torn open at one end, showing the light honeycomb of buttery layers inside.
+Colours: glossy gold and honey brown, pale butter-yellow inside.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-focaccia"></a>
+
+## ۵. فوکاچا
+
+- **نام فایل:** `rec_focaccia.png` (یا `rec_focaccia.jpg`)
+- **دسته:** نان
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `rec_bread`
+
+```text
+Create one ultra-realistic studio food photograph: a square piece of focaccia.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One thick square piece of Italian focaccia, about 4 cm high, seen with its front edge facing the camera.
+- Golden, dimpled top glistening with olive oil, with 4 halved red cherry tomatoes, a few small sprigs of green rosemary and coarse sea-salt flakes.
+- The cut front side shows a soft, airy, open crumb.
+Colours: golden, with red tomato and green rosemary accents.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-cheesecake"></a>
+
+## ۶. چیزکیک
+
+- **نام فایل:** `rec_cheesecake.png` (یا `rec_cheesecake.jpg`)
+- **دسته:** کیک و شیرینی
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `rec_cake`
+
+```text
+Create one ultra-realistic studio food photograph: a slice of baked cheesecake.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One tall triangular slice of New York baked cheesecake, its pointed tip towards the front left.
+- Smooth, creamy, ivory filling with a lightly golden top and a thin, even golden biscuit base.
+- A neat layer of glossy red mixed-berry sauce on top with 3 fresh raspberries and 2 blueberries; a little sauce runs down the back edge.
+Colours: ivory and cream, golden base, deep berry red.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-muffin"></a>
+
+## ۷. مافین
+
+- **نام فایل:** `rec_muffin.png` (یا `rec_muffin.jpg`)
+- **دسته:** کیک و شیرینی
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `rec_cookie`
+
+```text
+Create one ultra-realistic studio food photograph: two blueberry muffins.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+Two tall blueberry muffins side by side, the front one slightly lower and closer, both in plain white pleated paper cases.
+- High golden domes with a cracked sugary top and a few juicy blueberries bursting through the surface.
+- Light sprinkle of coarse sugar crystals on top.
+Colours: golden brown dome, deep blue-purple berries, white paper.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-brownie"></a>
+
+## ۸. براونی
+
+- **نام فایل:** `rec_brownie.png` (یا `rec_brownie.jpg`)
+- **دسته:** کیک و شیرینی
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `rec_cake`
+
+```text
+Create one ultra-realistic studio food photograph: a stack of chocolate brownies.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+A neat stack of three thick square fudgy chocolate brownies, slightly offset from each other.
+- Shiny, paper-thin crackled top on each square; the cut sides show a dense, moist, fudgy interior with a few chunks of chocolate.
+- A light dusting of cocoa on the top square.
+Colours: deep dark chocolate brown with a glossy sheen.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-yazdi"></a>
+
+## ۹. کیک یزدی
+
+- **نام فایل:** `rec_yazdi.png` (یا `rec_yazdi.jpg`)
+- **دسته:** کیک و شیرینی
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `df_cake`
+
+```text
+Create one ultra-realistic studio food photograph: three Persian Yazdi cupcakes.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+Three Persian cake-e Yazdi cupcakes arranged in a small triangle, two in front and one behind, each in a plain white pleated paper cup.
+- Each has a tall, domed, cracked golden top that rises well above its cup.
+- Sprinkled with finely chopped bright green pistachios and a few tiny dried rose petals.
+Colours: warm gold, bright pistachio green, a touch of rose pink.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-applepie"></a>
+
+## ۱۰. پای سیب
+
+- **نام فایل:** `rec_applepie.png` (یا `rec_applepie.jpg`)
+- **دسته:** کیک و شیرینی
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `df_cake`
+
+```text
+Create one ultra-realistic studio food photograph: an apple pie with a lattice top.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One whole round apple pie with a woven lattice top, with one wedge removed at the front so the filling is visible.
+- Golden, flaky, buttery crust with a crimped edge and a light sparkle of coarse sugar on the lattice.
+- The open cut shows thick, glossy slices of cinnamon-spiced apple filling.
+Colours: golden crust, amber caramel apples.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. The only object allowed is its own plain light-metal pie tin, mostly hidden under the crust edge. There is no plate under it, no board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-drumsticks"></a>
+
+## ۱۱. ران مرغ زعفرانی
+
+- **نام فایل:** `rec_drumsticks.png` (یا `rec_drumsticks.jpg`)
+- **دسته:** گوشت و مرغ
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `af_wings`
+
+```text
+Create one ultra-realistic studio food photograph: saffron roasted chicken drumsticks.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+Four roasted chicken drumsticks arranged in a neat fan, the bone ends pointing up and outward.
+- Crisp, deeply golden saffron-yellow and amber skin with caramelised edges and a light glaze.
+- A few thin rings of soft roasted onion and two small lemon wedges tucked at the base.
+Colours: saffron gold, amber and caramel, touches of lemon yellow.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-kabab"></a>
+
+## ۱۲. کباب تابه‌ای
+
+- **نام فایل:** `rec_kabab.png` (یا `rec_kabab.jpg`)
+- **دسته:** گوشت و مرغ
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `df_meat`
+
+```text
+Create one ultra-realistic studio food photograph: Persian oven pan kabab.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One round, flat Persian kabab tabe-i (seasoned minced-meat kabab, about 2 cm thick) cut into 4 wedges that stay together, with two whole charred tomatoes at the back.
+- The meat surface is browned and slightly charred at the edges, brushed with saffron butter, with fine knife lines in a criss-cross pattern.
+- The tomatoes have blistered, blackened, glossy skins.
+Colours: rich browns with saffron gold and deep tomato red.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-shank"></a>
+
+## ۱۳. ماهیچه
+
+- **نام فایل:** `rec_shank.png` (یا `rec_shank.jpg`)
+- **دسته:** گوشت و مرغ
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `df_meat`
+
+```text
+Create one ultra-realistic studio food photograph: a braised lamb shank.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One whole slow-cooked lamb shank standing upright, the clean white bone end pointing up and slightly to the right.
+- The meat is glossy, dark caramel brown and so tender that it starts to pull away from the bone.
+- Covered with a thin shiny saffron-onion glaze, with a few soft golden onion slices at its base.
+Colours: deep caramel brown, saffron gold, ivory bone.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-roastbeef"></a>
+
+## ۱۴. رست‌بیف
+
+- **نام فایل:** `rec_roastbeef.png` (یا `rec_roastbeef.jpg`)
+- **دسته:** گوشت و مرغ
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `df_meat`
+
+```text
+Create one ultra-realistic studio food photograph: a roast beef joint, partly sliced.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One roast beef joint, its front third cut into 3 thick slices that lean forward like fallen dominoes.
+- A dark, peppery, well-seared crust all around.
+- The slices show a juicy, evenly rosy-pink centre with a thin brown edge.
+Colours: dark brown crust, rosy pink interior.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-meatballs"></a>
+
+## ۱۵. کوفته‌قلقلی
+
+- **نام فایل:** `rec_meatballs.png` (یا `rec_meatballs.jpg`)
+- **دسته:** گوشت و مرغ
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `af_nuggets`
+
+```text
+Create one ultra-realistic studio food photograph: oven-baked meatballs in tomato sauce.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+About 9 round, glossy, oven-browned meatballs nestled in a thick, rich red tomato sauce.
+- Each meatball is the size of a walnut, browned on top, with a few small basil leaves and a little grated parmesan.
+- The sauce is thick and glossy, never watery.
+Colours: rich red, browned meat, small touches of green.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. The only object allowed is one small, round, shallow white ceramic baking dish that holds the meatballs and the sauce. There is no plate under it, no board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-turkey"></a>
+
+## ۱۶. بوقلمون
+
+- **نام فایل:** `rec_turkey.png` (یا `rec_turkey.jpg`)
+- **دسته:** گوشت و مرغ
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `df_poultry`
+
+```text
+Create one ultra-realistic studio food photograph: a whole roast turkey.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One whole roast turkey, breast up, legs towards the camera, with the leg ends tied with a little kitchen string.
+- Evenly lacquered, deep golden-brown, crisp skin with a glossy sheen.
+- A few small sprigs of rosemary and thyme and three small orange halves tucked around its base.
+Colours: deep golden brown, small green and orange accents.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-salmon"></a>
+
+## ۱۷. سالمون
+
+- **نام فایل:** `rec_salmon.png` (یا `rec_salmon.jpg`)
+- **دسته:** ماهی و میگو
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `af_fish`
+
+```text
+Create one ultra-realistic studio food photograph: a honey-glazed salmon fillet.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One thick rectangular salmon fillet, skin side down, lying diagonally.
+- The top is glazed with honey and lightly caramelised, with a sprinkle of sesame seeds and thin spring-onion rings.
+- One thin lemon slice on top; the side shows moist, flaky, coral-pink flesh with white lines.
+Colours: coral pink and amber glaze, lemon yellow and fresh green accents.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-shrimp"></a>
+
+## ۱۸. میگو سیر و کره
+
+- **نام فایل:** `rec_shrimp.png` (یا `rec_shrimp.jpg`)
+- **دسته:** ماهی و میگو
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `df_fish`
+
+```text
+Create one ultra-realistic studio food photograph: garlic-butter grilled shrimp.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+About 8 large peeled shrimp with tails on, arranged in a neat curved pile.
+- Pink-orange, glossy with garlic butter, lightly grill-marked, with small flecks of chopped parsley and garlic.
+- Two small lemon wedges at the side.
+Colours: pink-orange, golden butter shine, green flecks.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-pasta"></a>
+
+## ۱۹. ماکارونی فری
+
+- **نام فایل:** `rec_pasta.png` (یا `rec_pasta.jpg`)
+- **دسته:** پیتزا و پاستا
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `rec_lasagna`
+
+```text
+Create one ultra-realistic studio food photograph: a baked penne pasta gratin.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+Creamy baked penne pasta with a bubbling, golden, browned mozzarella crust and a few crispy browned pasta tips sticking out.
+- A spoonful has been lifted out at the front so the creamy tomato-cream sauce and the tubes of penne are visible inside.
+- A few small fresh basil leaves on top.
+Colours: golden cheese, creamy orange-red sauce, green basil.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. The only object allowed is one small, oval, white ceramic baking dish that holds the pasta. There is no plate under it, no board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-quiche"></a>
+
+## ۲۰. کیش
+
+- **نام فایل:** `rec_quiche.png` (یا `rec_quiche.jpg`)
+- **دسته:** پیتزا و پاستا
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `af_pizza`
+
+```text
+Create one ultra-realistic studio food photograph: a spinach and cheese quiche.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One whole round quiche with a fluted golden pastry edge, with one wedge removed at the front.
+- Smooth, set, lightly golden egg-and-cream filling with dark green spinach and small golden spots of melted cheese on top.
+- The open cut shows the silky filling and the crisp pastry base.
+Colours: golden pastry, creamy yellow filling, deep green spinach.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-potato"></a>
+
+## ۲۱. سیب‌زمینی تنوری
+
+- **نام فایل:** `rec_potato.png` (یا `rec_potato.jpg`)
+- **دسته:** سبزیجات و ایرانی
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `af_fries`
+
+```text
+Create one ultra-realistic studio food photograph: crispy roast potatoes.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+A neat rounded pile of about 10 roast baby potato halves, cut sides showing.
+- Deep golden, crunchy, slightly crackled edges, fluffy inside, glistening with olive oil.
+- A few small rosemary sprigs, two roasted garlic cloves and flakes of sea salt.
+Colours: deep gold and amber, green rosemary accents.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-tahchin"></a>
+
+## ۲۲. ته‌چین
+
+- **نام فایل:** `rec_tahchin.png` (یا `rec_tahchin.jpg`)
+- **دسته:** سبزیجات و ایرانی
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `st_rice`
+
+```text
+Create one ultra-realistic studio food photograph: Persian tahchin (saffron rice cake).
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One round Persian tahchin turned out like a cake, about 7 cm high, with one wedge cut and slightly pulled forward.
+- A perfectly even, glossy, deep golden-orange crunchy crust (tahdig) on top and around the sides.
+- The cut shows saffron-yellow rice with a layer of tender chicken in the middle; red barberries and slivered pistachios sprinkled on top.
+Colours: saffron gold and orange, ruby barberries, green pistachio.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-kuku"></a>
+
+## ۲۳. کوکو سبزی
+
+- **نام فایل:** `rec_kuku.png` (یا `rec_kuku.jpg`)
+- **دسته:** سبزیجات و ایرانی
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `af_veg`
+
+```text
+Create one ultra-realistic studio food photograph: Persian kuku sabzi (herb frittata).
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One thick round Persian kuku sabzi (herb frittata), about 4 cm high, with one wedge cut and slightly pulled forward.
+- Browned, lightly crisp top and sides.
+- The cut shows a dense, deep green interior packed with chopped herbs, with pieces of walnut and red barberries; a few walnut halves and barberries on top.
+Colours: deep herb green, toasted brown, ruby red accents.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-gratin"></a>
+
+## ۲۴. گراتن سیب‌زمینی
+
+- **نام فایل:** `rec_gratin.png` (یا `rec_gratin.jpg`)
+- **دسته:** سبزیجات و ایرانی
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `rec_lasagna`
+
+```text
+Create one ultra-realistic studio food photograph: a potato gratin portion.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+One neat square portion of potato gratin dauphinois, seen with its cut front side facing the camera, like a slice of layered cake.
+- Many thin layers of tender potato slices bound with cream, clearly visible on the cut side.
+- A bubbling, golden-brown crust of melted cheese on top with a few thyme leaves.
+Colours: golden brown top, creamy ivory layers.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+<a id="p-rec-peppers"></a>
+
+## ۲۵. دلمه فلفل
+
+- **نام فایل:** `rec_peppers.png` (یا `rec_peppers.jpg`)
+- **دسته:** سبزیجات و ایرانی
+- **محل نمایش:** شبکه‌ی دستور پخت (۱۱۲ پیکسل)، تنظیم پخت (۱۹۶)، حین پخت (۸۴)
+- **الان به‌جایش:** `st_veg`
+
+```text
+Create one ultra-realistic studio food photograph: three stuffed bell peppers.
+
+If a reference image is attached, use it only for the style, the camera angle, the light and the size in the frame (it is another picture of the same series); draw the dish described below.
+
+SUBJECT:
+Three roasted stuffed bell peppers in a small triangle: red at the back, yellow front left, green front right; each has its stem cap set slightly askew on top.
+- Skins lightly blistered and charred in spots, glossy.
+- The open top of each shows a filling of rice, minced meat and herbs with a little melted cheese.
+Colours: bright red, yellow and green, with golden filling.
+
+STYLE:
+Ultra-realistic, high-end studio food photograph for the recipe menu of a luxury built-in oven. It must look like a real photograph of freshly cooked food, not an illustration, not plastic and not CGI. Elegant, clean and very appetising, with a simple silhouette that is easy to recognise. All pictures of the recipe menu look like one photo series by the same photographer (same angle, same light, same black background, same size in the frame).
+
+CAMERA:
+Three-quarter front view from about 35 degrees above, 100 mm lens, food perfectly centred and level. Focus-stacked so the whole dish is sharp from front to back (no blurred areas).
+
+LIGHTING:
+Large warm softbox from the upper left and slightly behind (about 10 o'clock, 4500 K) to reveal texture and gentle sheen, a soft frontal fill so no side of the food sinks into black, and a thin rim light from the right so the whole outline separates clearly from the background. Balanced exposure: no burnt-out highlights and no crushed dark areas on the food. Rich, natural, slightly warm colours.
+
+QUALITY:
+Commercial food photography, medium-format camera look, real micro-texture, crisp clean edge between the food and the black. It is shown at about 112 x 112 px in the recipe grid, 196 x 196 px on the cooking setup and only 84 x 84 px while cooking, so the main shape and the large elements must stay clear at that size.
+
+ISOLATION:
+The food stands alone, as if cut out and floating on pure black. There is no plate, board, tray, napkin, cutlery, loose ingredient or visible surface. Do not show steam or vapour, because it would make the background grey.
+
+BACKGROUND (very important):
+One single flat colour: pure solid black, exact hex #000000 (RGB 0, 0, 0), filling the whole square from edge to edge. No gradient, no vignette, no dark grey, no navy tint, no floor, no table, no wall, no horizon line, no reflection under the subject, no cast shadow, no dust, no background pattern, no border, no badge, and no circle, tile or card behind the subject. No glow or light spill on the background at all. The four corners and all four edges must be pure #000000.
+
+FORMAT:
+Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checkerboard pattern). Exactly one subject, perfectly centred. It fills about 84% of the width or height (whichever is larger), with clear black margins on every side. Nothing touches or is cropped by the edges.
+
+AVOID:
+Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals (the food itself is fine); extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; cartoon or illustration style, plastic or waxy surfaces, oversaturated neon colours, badly burnt food, crumbs or herbs scattered around the food, packaging; blur, noise, film grain, jagged edges; any background other than pure #000000.
+```
+
+---
+
+<a id="done"></a>
+
+# تصاویر ساخته‌شده
+
+این ۳۴ تصویر ساخته و نهایی شده‌اند. پرامت‌هایشان فقط برای وقتی است که بخواهید یکی را دوباره بسازید.
+
+<details><summary>نمایش پرامت‌های ۳۴ تصویر قبلی</summary>
 
 <a id="p-mode-airfry"></a>
 
@@ -1640,6 +2759,8 @@ Square 1:1 image, at least 1024 x 1024 px, opaque (no transparency and no checke
 AVOID:
 Any text, letters, numbers, logos, brand marks, watermark or signature; hands, people or animals; extra objects, duplicates or several versions in one image; icon sheets, mock-ups, phone or screen frames; 3D effects, gradients, shadows, thin hairlines, sketchy or hand-drawn lines, decorative extras; blur, noise, film grain, jagged edges; any background other than pure #000000.
 ```
+
+</details>
 
 ---
 

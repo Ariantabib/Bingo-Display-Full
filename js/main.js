@@ -13,7 +13,10 @@
     const ok = (p) => p && p.nodes && (p.version || 1) >= fresh.version;
     if (ok(local) && (!ok(file) || (local.savedAt || 0) >= (file.savedAt || 0))) return local;
     if (ok(file)) return A.clone(file);
-    return fresh; // older saved projects (before the RTL / theme update) start from the new default
+    // older saved projects start from the new default, but keep the user's favourites and own pictures
+    const old = local || file;
+    if (old) { if (Array.isArray(old.saved)) fresh.saved = old.saved; if (old.assets) fresh.assets = old.assets; }
+    return fresh;
   }
   A.save = A.debounce(() => {
     try { localStorage.setItem(STORE, JSON.stringify(A.project)); }

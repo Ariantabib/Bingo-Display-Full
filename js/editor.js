@@ -602,11 +602,13 @@
     });
     h += `</tbody></table></div>
       <div class="pane-head"><div><h2>برنامه‌های آماده</h2><p>هر گروه در منوی خودش نشان داده می‌شود: دستور پخت، هواپز، بخارپز، یخ‌زدایی (و سرویس برای رسوب‌زدایی). زمان به دقیقه؛ صفر یعنی بدون تایمر. اگر «دقیقه برای هر کیلو» پر شود، کاشی «وزن» نمایش داده می‌شود و زمان از روی وزن حساب می‌شود.</p></div><button data-op="addProg">+ برنامه جدید</button></div>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>شناسه</th><th>گروه</th><th>نام فارسی</th><th>English</th><th>حالت پخت</th><th>دما</th><th>زمان (دقیقه)</th><th>دقیقه برای هر کیلو</th><th>تصویر</th><th>پیش‌گرم</th><th></th></tr></thead><tbody>`;
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>شناسه</th><th>گروه</th><th>دسته (دستور پخت)</th><th>نام فارسی</th><th>English</th><th>توضیح (صفحه‌ی تنظیم پخت)</th><th>حالت پخت</th><th>دما</th><th>زمان (دقیقه)</th><th>دقیقه برای هر کیلو</th><th>تصویر</th><th>پیش‌گرم</th><th></th></tr></thead><tbody>`;
     p.programs.forEach((x, i) => {
       h += `<tr data-prog="${i}"><td><img src="${A.asset(x.image || 'mode_' + x.mode)}"></td><td dir="ltr">${esc(x.id)}</td>
         <td><select data-pk="group">${PGROUPS.map(([k, l]) => `<option value="${k}"${x.group === k ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
+        <td><select data-pk="cat"${x.group === 'recipe' ? '' : ' disabled'}><option value="">—</option>${recipeCats().map((c) => `<option value="${esc(c.id)}"${x.cat === c.id ? ' selected' : ''}>${esc(t(c.label))}</option>`).join('')}</select></td>
         <td><input data-pk="name.fa" value="${esc(x.name.fa || '')}"></td><td><input dir="ltr" data-pk="name.en" value="${esc(x.name.en || '')}"></td>
+        <td><input class="wide" data-pk="desc.fa" value="${esc((x.desc && x.desc.fa) || '')}"></td>
         <td><select data-pk="mode">${modeOpts(x.mode)}</select></td>
         <td><input type="number" data-pk="temp" data-num value="${x.temp != null ? x.temp : ''}"></td><td><input type="number" data-pk="time" data-num value="${x.time}"></td>
         <td><input type="number" data-pk="perKg" data-num value="${x.perKg || ''}" placeholder="—"></td>
@@ -617,6 +619,8 @@
     h += `</tbody></table></div>`;
     pane.innerHTML = h;
   };
+  /* Filter chips of the recipe grid (params.categories of the screen that lists programs:recipe). */
+  const recipeCats = () => { const n = Object.values(P().nodes).find((x) => x.params && x.params.source === 'programs:recipe'); return (n && n.params.categories) || []; };
   const PGROUPS = [['recipe', 'دستور پخت'], ['airfryer', 'هواپز'], ['steam', 'بخارپز'], ['defrost', 'یخ‌زدایی'], ['service', 'سرویس']];
   function bindData() {
     const pane = A.$('#dataPane');

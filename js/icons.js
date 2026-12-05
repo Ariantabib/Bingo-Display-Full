@@ -152,6 +152,12 @@
     af_fries: 'rec_veg', af_wings: 'rec_chicken', af_nuggets: 'rec_chicken', af_veg: 'rec_veg', af_fish: 'rec_fish', af_pizza: 'rec_pizza',
     st_veg: 'rec_veg', st_fish: 'rec_fish', st_rice: 'pr_keepwarm', st_eggs: 'pr_keepwarm', st_reheat: 'pr_keepwarm', st_dough: 'pr_dough',
     df_meat: 'pr_defrost', df_poultry: 'rec_chicken', df_fish: 'rec_fish', df_bread: 'rec_bread', df_cake: 'rec_cake',
+    // recipes whose own photo is not made yet (prompts in image-kit/PROMPTS.md)
+    rec_barbari: 'rec_bread', rec_baguette: 'df_bread', rec_croissant: 'df_cake', rec_focaccia: 'rec_bread',
+    rec_cheesecake: 'rec_cake', rec_muffin: 'rec_cookie', rec_brownie: 'rec_cake', rec_yazdi: 'df_cake', rec_applepie: 'df_cake',
+    rec_drumsticks: 'af_wings', rec_kabab: 'df_meat', rec_shank: 'df_meat', rec_roastbeef: 'df_meat', rec_meatballs: 'af_nuggets', rec_turkey: 'df_poultry',
+    rec_salmon: 'af_fish', rec_shrimp: 'df_fish', rec_pasta: 'rec_lasagna', rec_quiche: 'af_pizza',
+    rec_potato: 'af_fries', rec_tahchin: 'st_rice', rec_kuku: 'af_veg', rec_gratin: 'rec_lasagna', rec_peppers: 'st_veg',
   };
 
   /* Drop-in pictures: image-kit/new/<key>.png (or .jpg) is shown instead of everything else.
