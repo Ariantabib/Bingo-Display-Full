@@ -2,7 +2,10 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Phones and small tablets (or ?display) show only the oven display, full screen. ?editor forces the editor. -->
+<script>(function () { var q = location.search, c = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if (/[?&]display\b/.test(q) || (!/[?&]editor\b/.test(q) && c && Math.min(screen.width, screen.height) <= 820)) document.documentElement.classList.add('kiosk'); })();</script>
 <meta name="description" content="MIX+ Bingo oven — full-colour touch display: interactive UI/UX simulator and flow editor">
 <meta name="theme-color" content="#050607">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Vazirmatn:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
 <!-- Change ?v= on every release (css and all js), so a phone never mixes old and new cached files. -->
-<link rel="stylesheet" href="css/app.css?v=20261205d">
-<link rel="stylesheet" href="css/display.css?v=20261205d">
+<link rel="stylesheet" href="css/app.css?v=20261205f">
+<link rel="stylesheet" href="css/display.css?v=20261205f">
 </head>
 <body class="tab-sim">
 <header class="topbar">
@@ -48,6 +51,7 @@
 
     <button id="btnFull" class="icon full-btn" title="تمام‌صفحه (F)" aria-label="تمام‌صفحه"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <button id="btnExitFull" class="icon full-btn" title="خروج از تمام‌صفحه" aria-label="خروج از تمام‌صفحه"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="rotate-hint"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M3 9a9 9 0 0 1 4-6M21 15a9 9 0 0 1-4 6"/></svg><span>برای نمایش بزرگ‌تر، گوشی را افقی بگیرید</span></div>
     <button id="drawerBtn" class="drawer-btn" title="وضعیت و راهنما"><span class="db-dot"></span><span id="drawerTemp">24°</span></button>
     <aside class="drawer" id="drawer">
       <div class="dr-sec">
@@ -98,15 +102,15 @@
 
 <div id="appToast"></div>
 
-<script src="assets/ui/pictures.js?v=20261205d" onerror="void 0"></script>
-<script src="js/util.js?v=20261205d"></script>
-<script src="js/icons.js?v=20261205d"></script>
-<script src="js/project.js?v=20261205d"></script>
+<script src="assets/ui/pictures.js?v=20261205f" onerror="void 0"></script>
+<script src="js/util.js?v=20261205f"></script>
+<script src="js/icons.js?v=20261205f"></script>
+<script src="js/project.js?v=20261205f"></script>
 <script src="project-data.js" onerror="void 0"></script>
-<script src="js/engine.js?v=20261205d"></script>
-<script src="js/screens.js?v=20261205d"></script>
-<script src="js/device.js?v=20261205d"></script>
-<script src="js/editor.js?v=20261205d"></script>
-<script src="js/main.js?v=20261205d"></script>
+<script src="js/engine.js?v=20261205f"></script>
+<script src="js/screens.js?v=20261205f"></script>
+<script src="js/device.js?v=20261205f"></script>
+<script src="js/editor.js?v=20261205f"></script>
+<script src="js/main.js?v=20261205f"></script>
 </body>
 </html>

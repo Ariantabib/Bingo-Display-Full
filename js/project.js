@@ -6,7 +6,7 @@
 
   A.defaultProject = function () {
     return A.mirrorX({
-      version: 2,
+      version: 3,
       savedAt: 0,
       meta: { name: 'MIX+ Bingo touch display' },
       settings: { lampOnCook: true, favMax: 12, maxSteps: 3 },
@@ -102,8 +102,8 @@
         sleep: { type: 'blank', title: L('صفحه خاموش', 'Screen off'), x: 0, y: 0, on: { wake: { to: 'standby' } } },
         standby: {
           type: 'standby', title: L('آماده‌به‌کار · ساعت', 'Standby · clock'), x: 0, y: 170,
-          params: { idle: 45, hint: L('برای روشن کردن فر، دکمه را لمس کنید', 'Touch to turn the oven on', 'Fırını açmak için dokunun') },
-          on: { power: { to: 'splash', action: 'power_on' }, timer: { to: 'set_ktimer' }, idle: { to: 'sleep' } },
+          params: { hint: L('برای روشن کردن فر، دکمه را لمس کنید', 'Touch to turn the oven on', 'Fırını açmak için dokunun') },
+          on: { power: { to: 'splash', action: 'power_on' }, timer: { to: 'set_ktimer' } },
         },
         splash: {
           type: 'splash', title: L('لوگوی روشن شدن', 'Power-on logo'), x: 300, y: 120,

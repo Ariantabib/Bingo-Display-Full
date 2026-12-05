@@ -62,6 +62,8 @@
     return `<span class="duo"><span class="t-en" lang="en" dir="ltr">${esc(en)}</span><span class="t-sep" aria-hidden="true">|</span><span class="t-loc">${esc(loc)}</span></span>`;
   }
   S.duo = duo;
+  /* Titles in the status bar: in Persian only the Persian name (the English one is for the main-menu cards). */
+  const head = (label) => (A.lang() === 'fa' ? `<span class="t-loc only">${esc(t(label))}</span>` : duo(label));
   const bump = (el) => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
 
   /* ================= frame ================= */
@@ -116,15 +118,17 @@
     const p = v.node.params || {};
     return p.bar || 'sub';
   }
+  /* The programme that is running (name + what it is doing), shown on every other screen. */
   function cookChip() {
     const c = ctx.cook;
     if (!c || !c.active) return '';
-    let txt;
-    if (c.paused || ctx.door) txt = s('paused');
-    else if (c.phase === 'delay') txt = A.mmss(c.delayLeft);
-    else if (c.phase === 'preheat') txt = A.deg(ctx.ovenTemp);
-    else txt = c.total ? A.mmss(c.total - c.elapsed) : A.deg(ctx.ovenTemp);
-    return `<button class="chip-cook${c.phase === 'preheat' ? ' heat' : ''}" data-tr="resume"><i></i>${txt}</button>`;
+    let txt, cls = '';
+    if (c.paused || ctx.door) { txt = s('paused'); cls = ' wait'; }
+    else if (c.phase === 'delay') { txt = A.mmss(c.delayLeft); cls = ' wait'; }
+    else if (c.phase === 'preheat') { txt = s('preheating'); cls = ' heat'; }
+    else txt = c.total ? A.mmss(c.total - c.elapsed) : A.mmss(c.elapsed);
+    const name = ctx.sel ? t(ctx.sel.name) : '';
+    return `<button class="chip-cook${cls}" data-tr="resume"><i></i><span class="cc-n">${esc(name)}</span><b>${txt}</b></button>`;
   }
   const ktChip = () => (ctx.ktimer ? `<button class="chip-kt" data-tr="timer">${ico('timer')}${A.mmss(ctx.ktimer.left)}</button>` : '');
   /* Buttons of the status bar: clear 3D pictures (power stays a glowing line icon). */
@@ -138,12 +142,12 @@
     let html = '';
     if (mode === 'home') {
       const chips = ktChip() + cookChip();
-      html = `<img class="bar-logo" src="${A.asset('logo')}" alt="MIX+">${clockCap(!chips)}<div class="bar-end">${chips}
+      html = `${clockCap()}<div class="bar-end">${chips}
         ${lampBtn()}${picBtn('timer', 'ic_time')}${picBtn('lock', 'set_lock')}${picBtn('settings', 'home_settings')}
         <button class="bb pw" data-tr="power" aria-label="power">${ico('power')}</button></div>`;
     } else if (mode === 'sub') {
       const p = (v.node && v.node.params) || {};
-      const title = v.title != null ? v.title : p.header ? duo(p.header) : esc(t(v.node.title));
+      const title = v.title != null ? v.title : p.header ? head(p.header) : esc(t(v.node.title));
       html = `<button class="bb back" data-tr="back" aria-label="back">${ico('back')}</button><div class="bar-title">${title}</div>
         <div class="bar-end">${ktChip()}${onRun ? '' : cookChip()}${lampBtn()}${picBtn('home', 'ic_home')}${clockCap()}</div>`;
     }
@@ -187,8 +191,7 @@
     });
     const move = (e) => {
       if (!tp || tp.id !== e.pointerId) return;
-      const sc = (A.device && A.device.scale) || 1;
-      if (Math.hypot(e.clientX - tp.x, e.clientY - tp.y) / sc > 14) cancel();
+      if (Math.hypot(e.clientX - tp.x, e.clientY - tp.y) > (e.pointerType === 'touch' ? 12 : 8)) cancel();
     };
     const cancel = () => { if (!tp) return; tp.el.classList.remove('down'); clearTimeout(tp.rep); tp = null; };
     disp.addEventListener('pointermove', move);
@@ -258,34 +261,75 @@
   };
 
   /* ================= standby (oven off, clock) ================= */
+  /* Clock face: 60 minute ticks around a glass disc, a light comet that follows the seconds. */
+  const SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>';
   S.types.standby = function (node) {
     const p = node.params || {};
-    const el = div('', `<div class="sb-bg" style="background-image:url('${A.asset('home_bg')}')"></div><div class="sb-shade"></div><div class="sb-aurora"></div>
-      <img class="bar-logo" src="${A.asset('logo')}" alt="MIX+"><div class="sb-hot">${ico('hot')}<span></span></div>
-      <div class="sb-time"></div><div class="sb-date"></div><div class="sb-sec"><i></i></div>
-      <div class="sb-hint">${esc(t(p.hint) || s('tapToOn'))}</div>
-      <div class="dock"><button class="sb-chip sb-timer" data-tr="timer" aria-label="timer">${img('ic_time')}<span></span></button>
-        <button class="sb-power" data-tr="power" aria-label="power"><span class="sb-ring"></span><span class="sb-ring r2"></span>${ico('power')}</button>
-        <button class="sb-chip sb-lamp" data-tr="lamp" aria-label="lamp"><img alt="" draggable="false"></button></div>`);
-    const T = el.querySelector('.sb-time'), D = el.querySelector('.sb-date'), K = el.querySelector('.sb-timer span'), sec = el.querySelector('.sb-sec i');
-    const hot = el.querySelector('.sb-hot'), lamp = el.querySelector('.sb-lamp'), lampImg = lamp.querySelector('img');
-    let acc = 1, tKey = '';
+    let ticks = '';
+    for (let i = 0; i < 60; i++) {
+      const a = i * 6 * Math.PI / 180, big = i % 5 === 0, r0 = big ? 139 : 145, r1 = 156;
+      ticks += `<line class="${big ? 'b' : ''}" x1="${(r0 * Math.sin(a)).toFixed(1)}" y1="${(-r0 * Math.cos(a)).toFixed(1)}" x2="${(r1 * Math.sin(a)).toFixed(1)}" y2="${(-r1 * Math.cos(a)).toFixed(1)}"/>`;
+    }
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const dust = Array.from({ length: 18 }, () => `<i style="left:${(rnd() * 100).toFixed(1)}%;--s:${(1.5 + rnd() * 2.5).toFixed(1)}px;--d:${(14 + rnd() * 16).toFixed(1)}s;--w:${(-rnd() * 30).toFixed(1)}s;--x:${((rnd() - 0.5) * 60).toFixed(0)}px"></i>`).join('');
+    const el = div('', `<div class="sb-bg" style="background-image:url('${A.asset('home_bg')}')"></div><div class="sb-shade"></div>
+      <div class="sb-orb o1"></div><div class="sb-orb o2"></div><div class="sb-orb o3"></div><div class="sb-dust">${dust}</div>
+      <div class="sb-dial"><div class="sd-trail"></div><svg class="sd-ring" viewBox="-170 -170 340 340"><circle class="sd-orbit" r="164"/><g class="sd-ticks">${ticks}</g>
+        <g class="sd-hand"><circle class="sd-dot" cx="0" cy="-164" r="5"/></g></svg>
+        <div class="sd-face"><div class="sb-time"></div><div class="sd-sub"></div></div></div>
+      <div class="sb-info">
+        <div class="sb-top"><img class="sb-logo" src="${A.asset('logo')}" alt="MIX+">
+          <button class="sb-chip sb-timer" data-tr="timer" aria-label="timer">${img('ic_time')}</button>
+          <button class="sb-chip sb-lamp" data-tr="lamp" aria-label="lamp"><img alt="" draggable="false"></button></div>
+        <div class="sb-greet"><span class="gi"></span><span class="gt"></span></div>
+        <div class="sb-wday"></div><div class="sb-date"></div>
+        <div class="sb-line"></div>
+        <div class="sb-stat"></div>
+        <div class="sb-acts">
+          <button class="sb-power" data-tr="power" aria-label="power"><span class="pw-ic"><span class="sb-ring"></span><span class="sb-ring r2"></span>${ico('power')}</span><span class="pw-t">${esc(s('turnOn'))}</span></button>
+        </div>
+      </div>`);
+    const q = (c) => el.querySelector(c);
+    const T = q('.sb-time'), sub = q('.sd-sub'), wday = q('.sb-wday'), date = q('.sb-date'), greet = q('.sb-greet'), stat = q('.sb-stat');
+    const lamp = q('.sb-lamp'), lampImg = lamp.querySelector('img'), hand = q('.sd-hand'), trail = q('.sd-trail'), lines = A.$$('.sd-ticks line', el);
+    let acc = 1, key = '', statKey = '', lastSec = -1;
+    const greeting = (h) => (h >= 5 && h < 12 ? ['gMorning', SUN] : h < 15 && h >= 12 ? ['gNoon', SUN] : h >= 15 && h < 19 ? ['gEvening', SUN] : ['gNight', MOON]);
     const draw = () => {
-      const d = A.now();
-      const tk = num(A.pad(d.getHours())) + '<b>:</b>' + num(A.pad(d.getMinutes()));
-      if (tk !== tKey) { tKey = tk; T.innerHTML = tk; }
-      D.textContent = A.dateText(d);
-      sec.style.width = ((d.getSeconds() + d.getMilliseconds() / 1000) / 60 * 100).toFixed(2) + '%';
-      K.textContent = ctx.ktimer ? A.mmss(ctx.ktimer.left) : '';
-      el.classList.toggle('kt-on', !!ctx.ktimer);
-      hot.classList.toggle('on', ctx.ovenTemp > 50);
-      hot.querySelector('span').textContent = A.deg(ctx.ovenTemp);
+      const d = A.now(), h = d.getHours();
+      const tk = num(A.pad(h)) + '<b>:</b>' + num(A.pad(d.getMinutes()));
+      if (tk !== key) {
+        key = tk;
+        T.innerHTML = tk;
+        const full = A.dateText(d), cut = full.search(/[،,]/);
+        wday.textContent = cut > 0 ? full.slice(0, cut) : full;
+        date.textContent = cut > 0 ? full.slice(cut + 1).trim() : '';
+        sub.textContent = cut > 0 ? full.slice(cut + 1).trim().replace(/\s*\S+$/, '') : '';
+        const [g, icon] = greeting(h);
+        greet.querySelector('.gt').textContent = s(g);
+        greet.querySelector('.gi').innerHTML = icon;
+        el.classList.toggle('night', icon === MOON);
+      }
+      const hot = ctx.ovenTemp > 50;
+      const st = (hot ? `<span class="hot">${ico('hot')}${esc(s('ovenHot'))}<b>${A.deg(ctx.ovenTemp)}</b></span>` : `<span>${ico('power')}${esc(s('ovenOff'))}</span>`) +
+        (ctx.ktimer ? `<span class="kt">${ico('timer')}${esc(s('kTimer'))}<b>${A.mmss(ctx.ktimer.left)}</b></span>` : '') +
+        (ctx.lamp ? `<span class="lp">${ico('lamp')}${esc(s('lightOn'))}</span>` : '');
+      if (st !== statKey) { statKey = st; stat.innerHTML = st; }
       lamp.classList.toggle('lit', ctx.lamp);
+      el.classList.toggle('kt-on', !!ctx.ktimer);
       const ls = A.asset(ctx.lamp ? 'home_lamp_on' : 'home_lamp_off');
       if (lampImg.getAttribute('src') !== ls) lampImg.src = ls;
     };
-    draw();
-    return { el, bar: 'none', tick(dt) { acc += dt; if (acc > 0.25) { acc = 0; draw(); } }, key(k) { if (k === 'enter') E.trigger('power'); } };
+    const sweep = () => { // every frame: the comet and the lit ticks follow the seconds
+      const d = A.now(), sec = d.getSeconds() + d.getMilliseconds() / 1000, deg = sec * 6;
+      hand.setAttribute('transform', `rotate(${deg.toFixed(2)})`);
+      trail.style.setProperty('--a', deg.toFixed(2) + 'deg');
+      const si = Math.floor(sec);
+      if (si !== lastSec) { lastSec = si; lines.forEach((l, i) => l.classList.toggle('on', i <= si)); }
+    };
+    draw(); sweep();
+    return { el, bar: 'none', tick(dt) { sweep(); acc += dt; if (acc > 0.25) { acc = 0; draw(); } }, key(k) { if (k === 'enter') E.trigger('power'); } };
   };
 
   /* ================= menus ================= */
@@ -419,7 +463,7 @@
       const now = performance.now(), dx = (e.clientX - drag.x) / sc;
       if (now - drag.time > 0) drag.v = ((e.clientX - drag.lastX) / sc) / (now - drag.time);
       drag.lastX = e.clientX; drag.time = now;
-      if (Math.hypot(dx, (e.clientY - drag.y) / sc) > 10) drag.moved = true;
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > (e.pointerType === 'touch' ? 10 : 6)) drag.moved = true;
       if (drag.moved && n > 1) { current = drag.start - (dirS() * dx) / (sq ? 190 : 200); target = current; req(); }
     });
     const end = (e, cancelled) => {
@@ -640,7 +684,7 @@
     if (pop) el.querySelector('.su-fav').addEventListener('animationend', (e) => e.target.closest('.su-fav').classList.remove('popped'), { once: true });
     return {
       el,
-      title: duo(sel.name),
+      title: head(sel.name),
       key(k) {
         const bs = A.$$('[data-tr]', el);
         let f = bs.findIndex((b) => b.classList.contains('kf'));
@@ -1003,7 +1047,7 @@
     };
     return {
       el,
-      title: ctx.sel ? duo(ctx.sel.name) : '',
+      title: ctx.sel ? head(ctx.sel.name) : '',
       enter() { if (ctx.cook) ctx.cook.runNode = E.cur; draw(); },
       tick(dt) { acc += dt; if (acc > 0.2) { acc = 0; draw(); } },
       key(k) { if (k === 'enter') E.trigger('pause'); },

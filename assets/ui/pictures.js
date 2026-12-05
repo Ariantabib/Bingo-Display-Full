@@ -77,7 +77,29 @@
   "st_reheat": "assets/ui/st_reheat.webp",
   "st_rice": "assets/ui/st_rice.webp",
   "st_veg": "assets/ui/st_veg.webp",
-  "warn": "assets/ui/warn.webp"
+  "warn": "assets/ui/warn.webp",
+  "rec_applepie": "assets/ui/rec_applepie.webp",
+  "rec_baguette": "assets/ui/rec_baguette.webp",
+  "rec_barbari": "assets/ui/rec_barbari.webp",
+  "rec_brownie": "assets/ui/rec_brownie.webp",
+  "rec_cheesecake": "assets/ui/rec_cheesecake.webp",
+  "rec_croissant": "assets/ui/rec_croissant.webp",
+  "rec_drumsticks": "assets/ui/rec_drumsticks.webp",
+  "rec_focaccia": "assets/ui/rec_focaccia.webp",
+  "rec_gratin": "assets/ui/rec_gratin.webp",
+  "rec_kabab": "assets/ui/rec_kabab.webp",
+  "rec_kuku": "assets/ui/rec_kuku.webp",
+  "rec_meatballs": "assets/ui/rec_meatballs.webp",
+  "rec_muffin": "assets/ui/rec_muffin.webp",
+  "rec_peppers": "assets/ui/rec_peppers.webp",
+  "rec_potato": "assets/ui/rec_potato.webp",
+  "rec_roastbeef": "assets/ui/rec_roastbeef.webp",
+  "rec_salmon": "assets/ui/rec_salmon.webp",
+  "rec_shank": "assets/ui/rec_shank.webp",
+  "rec_shrimp": "assets/ui/rec_shrimp.webp",
+  "rec_tahchin": "assets/ui/rec_tahchin.webp",
+  "rec_turkey": "assets/ui/rec_turkey.webp",
+  "rec_yazdi": "assets/ui/rec_yazdi.webp"
 };
 /* Pictures with a turning fan: two layers; centre (x, y) and size of the fan in % of the picture. */
 window.App.fans = {

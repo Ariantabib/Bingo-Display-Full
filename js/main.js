@@ -142,6 +142,7 @@
      Uses the browser's real full screen where it exists (Android, iPad, desktop). iPhone browsers may not allow it:
      there the screen still fills the whole page. Tapping outside the screen shows the exit button. */
   const root = document.documentElement;
+  const KIOSK = root.classList.contains('kiosk');
   const isFull = () => document.body.classList.contains('full');
   const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
   let fullUiTimer;
@@ -209,7 +210,7 @@
         E.activity();
         if (E.ctx.locked) return A.screens.toast(A.s('unlockHint'));
         if (v && v.key) v.key(k);
-      } else if ((e.key.toLowerCase() === 'f' || e.key === 'ب') && !e.repeat) setFull(!isFull());
+      } else if ((e.key.toLowerCase() === 'f' || e.key === 'ب') && !e.repeat && !KIOSK) setFull(!isFull());
       else if (e.key === 'Escape' && isFull()) setFull(false);
       else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); E.activity(); if (!E.ctx.locked) A.screens.back(); }
       else if ((e.key.toLowerCase() === 'l' || e.key === 'م') && !e.repeat) E.trigger('lamp');
@@ -250,6 +251,7 @@
     }, 1500);
     let tab = 'sim';
     try { tab = localStorage.getItem(STORE + '-tab') || 'sim'; } catch (e) {}
+    if (KIOSK) tab = 'sim'; // phones: only the oven display
     setTab(tab);
     A.preloadPictures();
     A.loadDropIns(A.editor.allAssetKeys()).then(() => {

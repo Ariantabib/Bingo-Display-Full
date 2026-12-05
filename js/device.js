@@ -47,12 +47,24 @@
     A.screens.init(disp);
     D.skin();
     new ResizeObserver(D.resize).observe(mount);
+    addEventListener('resize', D.resize);
+    addEventListener('orientationchange', () => setTimeout(D.resize, 250));
     D.resize();
     /* Stop the browser's own gestures (scroll, pull to refresh, back swipe) while a finger is on the screen.
        Lists inside the screen still scroll: they are scrolled by the display itself. */
     mount.addEventListener('touchstart', (e) => {
       if (e.cancelable && document.body.classList.contains('tab-sim') && !e.target.closest('.scroll')) e.preventDefault();
+      if (document.documentElement.classList.contains('kiosk')) D.goFull();
     }, { passive: false });
+  };
+
+  /* Phone: the first touch asks the browser for real full screen (Android; iPhone keeps its bars). */
+  let askedFull = false;
+  D.goFull = function () {
+    if (askedFull) return;
+    askedFull = true;
+    const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) try { Promise.resolve(req.call(el, { navigationUI: 'hide' })).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* not allowed */ } }).catch(() => {}); } catch (e) { /* refused */ }
   };
 
   /* The browser-tab icon can be replaced in the «تصاویر» tab (key favicon). */
@@ -67,9 +79,13 @@
   D.resize = function () {
     if (!mount) return;
     const w = mount.clientWidth, h = mount.clientHeight;
-    const full = document.body.classList.contains('full');
-    // only the 3:2 display is shown: as large as fits, with a small margin (none in full screen)
-    const sw = full ? Math.min(w, (h * 3) / 2) : Math.max(240, Math.min(w * 0.95, ((h * 0.92) * 3) / 2, 1280));
+    const kiosk = document.documentElement.classList.contains('kiosk');
+    const full = kiosk || document.body.classList.contains('full');
+    let sw;
+    if (kiosk && innerHeight > innerWidth) sw = Math.min(innerWidth - 16, 1280); // phone upright: as wide as the phone
+    else if (kiosk) sw = Math.min(innerWidth, (innerHeight * 3) / 2); // sideways: the whole screen
+    else sw = full ? Math.min(w, (h * 3) / 2) : Math.max(240, Math.min(w * 0.95, ((h * 0.92) * 3) / 2, 1280));
+    if (kiosk) mount.style.height = innerHeight > innerWidth ? sw * 2 / 3 + 'px' : '';
     mount.style.setProperty('--sw', sw + 'px');
     D.scale = sw / 720;
     disp.style.transform = `scale(${D.scale})`;

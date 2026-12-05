@@ -242,3 +242,22 @@ body.full .pn-screen { border-radius: 0; box-shadow: none; }
   input, select, textarea { font-size: 16px !important; }
   .port::after { content: ''; position: absolute; inset: -6px -14px; }
 }
+
+/* ================= phone / kiosk: only the oven display, nothing else ================= */
+.rotate-hint { display: none; }
+html.kiosk, html.kiosk body { background: #000; touch-action: manipulation; }
+html.kiosk .topbar, html.kiosk .drawer, html.kiosk .drawer-btn, html.kiosk .full-btn, html.kiosk #flowPane, html.kiosk .pane, html.kiosk #appToast { display: none !important; }
+html.kiosk main { display: block; }
+html.kiosk #simPane { position: fixed; inset: 0; background: #000;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+html.kiosk .pn-screen { border-radius: 0; box-shadow: none; }
+html.kiosk #knobMount { touch-action: none; }
+@media (orientation: portrait) {
+  html.kiosk #simPane { flex-direction: column; }
+  html.kiosk #knobMount { height: auto; flex: none; }
+  html.kiosk .pn-screen { border-radius: 14px; overflow: hidden; }
+  html.kiosk .rotate-hint { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 28px; color: #7f8c8b; font-size: 13px; text-align: center; animation: fadein 1s .6s both; }
+  html.kiosk .rotate-hint svg { width: 34px; height: 34px; fill: none; stroke: #00ffe9; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; animation: tilt 2.6s ease-in-out infinite; }
+}
+@keyframes tilt { 0%, 30% { transform: rotate(0); } 55%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@keyframes fadein { from { opacity: 0; } }
