@@ -1,0 +1,919 @@
+/* Screen templates rendered inside the 9 × 6 cm Bingo TFT (logical canvas 720 × 480 px, landscape, full-colour touch).
+   Interaction: touch = select, swipe = browse, ‹ = back, ⌂ = home. Every touch that leaves a screen is a flow trigger
+   (data-tr="…" in the markup), so the flow editor can connect it anywhere.
+   Each template returns a view: { el, bar, tick(dt), key(k), enter() }. */
+(function () {
+  const A = window.App, E = A.engine, ctx = E.ctx;
+  const t = A.t, s = A.s, num = A.num, esc = A.esc;
+  const S = (A.screens = { types: {} });
+  const W = 720, H = 480, BAR = 56;
+  let disp, layer, barEl, toastEl, lockEl, dimEl, enterDir = 'fwd', toastTimer, barKey = '';
+
+  const div = (cls, html) => {
+    const d = document.createElement('div');
+    d.className = cls;
+    if (html != null) d.innerHTML = html;
+    return d;
+  };
+  const img = (key, cls) => `<img class="${cls || ''}" src="${A.asset(key)}" alt="" draggable="false" decoding="async">`;
+  /* Same as img(), but when the fan of this mode picture is on, its blades are a separate layer that turns. */
+  const pic = (key, cls) => {
+    const f = A.fanOf(key);
+    if (!f) return img(key, cls);
+    return `<span class="fanpic ${cls || ''}"><img src="${f.base}" alt="" draggable="false"><img class="blades" src="${f.blades}" alt="" draggable="false"
+      style="width:${f.size}%;height:${f.size}%;left:${f.x - f.size / 2}%;top:${f.y - f.size / 2}%"></span>`;
+  };
+  const rtl = () => A.lang() === 'fa';
+
+  /* Small line icons (24 grid, currentColor) for buttons and the status bar. */
+  const I = {
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    home: '<path d="M4 11.5L12 4.5l8 7M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/>',
+    lamp: '<path d="M12 3a6 6 0 0 1 3.6 10.8V16H8.4v-2.2A6 6 0 0 1 12 3z"/><path d="M9.5 19h5M10.5 21.5h3"/>',
+    timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5M12 2.8V6M18.2 6.6l1.3-1.3"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><path d="M12 14.5v2.2"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+    power: '<path d="M12 3v8M6.4 6.6a8 8 0 1 0 11.2 0"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    play: '<path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor"/>',
+    pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
+    stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>',
+    temp: '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9.5v7"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    drop: '<path d="M12 3.5C9 8 6.5 11 6.5 14a5.5 5.5 0 0 0 11 0c0-3-2.5-6-5.5-10.5z"/>',
+    door: '<rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8h8M8 16.5h8"/>',
+    chev: '<path d="M9 5l7 7-7 7"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    hot: '<path d="M8 20c-2-3 2-5 0-8M12 20c-2-3 2-5 0-8M16 20c-2-3 2-5 0-8M5 6h14"/>',
+  };
+  const ico = (k, cls) => `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${I[k] || ''}</svg>`;
+  S.ico = ico;
+  const MINI_FAN = '<svg class="mini-fan" viewBox="-12 -12 24 24" fill="currentColor">' +
+    [0, 90, 180, 270].map((a) => `<path d="M0 0C-5 -3 -5.5 -10 -.5 -11.5C3 -12 5 -9.5 4.5 -8C2.5 -6.5 1.5 -4 0 0Z" transform="rotate(${a})"/>`).join('') + '<circle r="2.6"/></svg>';
+
+  /* A title like the Bingo main menu: English | local name (Persian in mint). */
+  function duo(label, opt) {
+    const en = label && typeof label === 'object' ? label.en : '';
+    const loc = t(label);
+    if (A.lang() === 'en' || !en || en === loc) return `<span class="t-loc only">${esc(loc)}</span>`;
+    return `<span class="duo"><span class="t-en" lang="en" dir="ltr">${esc(en)}</span><span class="t-sep" aria-hidden="true">|</span><span class="t-loc">${esc(loc)}</span></span>`;
+  }
+  S.duo = duo;
+  const bump = (el) => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+
+  /* ================= frame ================= */
+  S.init = function (el) {
+    disp = el;
+    disp.innerHTML = '<div class="layer"></div><div class="bar"></div><div class="dtoast"></div><div class="lockov"></div><div class="dimov"></div>';
+    layer = disp.querySelector('.layer');
+    barEl = disp.querySelector('.bar');
+    toastEl = disp.querySelector('.dtoast');
+    lockEl = disp.querySelector('.lockov');
+    dimEl = disp.querySelector('.dimov');
+    bindTouch();
+    bindLock();
+  };
+
+  S.mount = function (node, dir) {
+    enterDir = dir;
+    const old = A.$$('.scr:not(.leave)', layer);
+    const make = S.types[node.type] || S.types._unknown;
+    let v;
+    try { v = make(node); } catch (err) { console.error(err); v = S.types._error(node, err); }
+    v.node = node;
+    E.view = v;
+    v.el.classList.add('scr', 'scr-' + node.type);
+    if (dir !== 'none') v.el.classList.add(dir === 'back' ? 'enter-back' : 'enter-fwd');
+    layer.appendChild(v.el);
+    old.forEach((o) => {
+      if (dir === 'none') o.remove();
+      else { o.classList.add('leave'); setTimeout(() => o.remove(), 260); }
+    });
+    disp.setAttribute('dir', rtl() ? 'rtl' : 'ltr');
+    disp.setAttribute('lang', A.lang());
+    barKey = null;
+    if (v.enter) v.enter();
+    S.tick(0);
+  };
+
+  S.toast = function (msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  };
+
+  /* ---------- status bar ---------- */
+  function barMode(v) {
+    if (!v || !v.node) return 'none';
+    if (v.bar) return v.bar;
+    const p = v.node.params || {};
+    return p.bar || 'sub';
+  }
+  function cookChip() {
+    const c = ctx.cook;
+    if (!c || !c.active) return '';
+    let txt;
+    if (c.paused || ctx.door) txt = s('paused');
+    else if (c.phase === 'delay') txt = A.mmss(c.delayLeft);
+    else if (c.phase === 'preheat') txt = A.deg(ctx.ovenTemp);
+    else txt = c.total ? A.mmss(c.total - c.elapsed) : A.deg(ctx.ovenTemp);
+    return `<button class="chip-cook${c.phase === 'preheat' ? ' heat' : ''}" data-tr="resume"><i></i>${txt}</button>`;
+  }
+  const ktChip = () => (ctx.ktimer ? `<button class="chip-kt" data-tr="timer">${ico('timer')}${A.mmss(ctx.ktimer.left)}</button>` : '');
+  function renderBar() {
+    const v = E.view;
+    const mode = barMode(v);
+    const onRun = v && v.node && v.node.type === 'running';
+    let html = '';
+    if (mode === 'home') {
+      html = `<img class="bar-logo" src="${A.asset('logo')}" alt="MIX+"><div class="bar-clock mid">${A.clockText(A.now())}</div><div class="bar-end">${ktChip()}${cookChip()}
+        <button class="bb${ctx.lamp ? ' lit' : ''}" data-tr="lamp" aria-label="lamp">${ico('lamp')}</button>
+        <button class="bb" data-tr="timer" aria-label="timer">${ico('timer')}</button>
+        <button class="bb" data-tr="lock" aria-label="lock">${ico('lock')}</button>
+        <button class="bb" data-tr="settings" aria-label="settings">${ico('gear')}</button>
+        <button class="bb pw" data-tr="power" aria-label="power">${ico('power')}</button></div>`;
+    } else if (mode === 'sub') {
+      const p = (v.node && v.node.params) || {};
+      const title = v.title != null ? v.title : p.header ? duo(p.header) : esc(t(v.node.title));
+      html = `<button class="bb back" data-tr="back" aria-label="back">${ico('back')}</button><div class="bar-title">${title}</div>
+        <div class="bar-end">${ktChip()}${onRun ? '' : cookChip()}<button class="bb${ctx.lamp ? ' lit' : ''}" data-tr="lamp">${ico('lamp')}</button>
+        <button class="bb" data-tr="home">${ico('home')}</button><div class="bar-clock">${A.clockText(A.now())}</div></div>`;
+    }
+    if (html !== barKey) {
+      barEl.innerHTML = html;
+      barKey = html;
+      barEl.className = 'bar bar-' + mode;
+    }
+  }
+
+  let stAcc = 0;
+  S.tick = function (dt) {
+    stAcc += dt;
+    if (dt && stAcc < 0.25) return;
+    stAcc = 0;
+    renderBar();
+    const lk = !!ctx.locked && !!E.view && !!E.view.node && !/^(blank|standby|splash)$/.test(E.view.node.type);
+    if (lk && !lockEl.classList.contains('on')) S.lockText();
+    lockEl.classList.toggle('on', lk);
+    dimEl.style.opacity = ((100 - (ctx.bright || 100)) / 100 * 0.75).toFixed(3);
+    disp.classList.toggle('door-open', !!ctx.door);
+  };
+
+  /* ---------- touch: one handler for every [data-tr] / [data-act] in the display ----------
+     A touch fires on release when the finger did not travel (so swiping a list never selects).
+     data-repeat = fires again and again while held (+ / − buttons). */
+  let tp = null;
+  function bindTouch() {
+    disp.addEventListener('pointerdown', (e) => {
+      E.activity();
+      if (ctx.locked && lockEl.classList.contains('on')) return;
+      const el = e.target.closest('[data-tr],[data-act]');
+      if (!el || !disp.contains(el) || el.closest('.leave')) return;
+      tp = { el, id: e.pointerId, x: e.clientX, y: e.clientY, rep: 0 };
+      el.classList.add('down');
+      if (el.dataset.repeat != null) {
+        fire(el);
+        tp.fired = true;
+        tp.rep = setTimeout(function again() { if (!tp || tp.el !== el) return; fire(el, true); tp.rep = setTimeout(again, 90); }, 420);
+      }
+    });
+    const move = (e) => {
+      if (!tp || tp.id !== e.pointerId) return;
+      const sc = (A.device && A.device.scale) || 1;
+      if (Math.hypot(e.clientX - tp.x, e.clientY - tp.y) / sc > 14) cancel();
+    };
+    const cancel = () => { if (!tp) return; tp.el.classList.remove('down'); clearTimeout(tp.rep); tp = null; };
+    disp.addEventListener('pointermove', move);
+    disp.addEventListener('pointerup', (e) => {
+      if (!tp || tp.id !== e.pointerId) return;
+      const el = tp.el, done = tp.fired;
+      cancel();
+      if (!done && document.contains(el)) fire(el);
+    });
+    disp.addEventListener('pointercancel', cancel);
+    disp.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  function fire(el, quiet) {
+    if (el.classList.contains('off')) { bump(el); return; }
+    if (!quiet) A.sound.tap();
+    else A.sound.tick();
+    if (el.dataset.act) { if (E.view && E.view.act) E.view.act(el.dataset.act, el); return; }
+    if (el.dataset.tr === 'back') { if (!S.back()) bump(el); return; }
+    let payload;
+    if (el.dataset.payload) { try { payload = JSON.parse(el.dataset.payload); } catch (err) { payload = el.dataset.payload; } }
+    if (!E.trigger(el.dataset.tr, payload)) bump(el);
+  }
+  S.fire = fire;
+
+  /* ---------- child lock: everything is covered; hold 3 s to unlock ---------- */
+  function bindLock() {
+    lockEl.innerHTML = `<div class="lk-ring"><svg class="lk-prog" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>${ico('lock')}</div><div class="lk-t"></div><div class="lk-s"></div>`;
+    const ring = lockEl.querySelector('circle');
+    let t0 = 0, raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); t0 = 0; ring.style.strokeDashoffset = 289; lockEl.classList.remove('holding'); };
+    lockEl.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      lockEl.querySelector('.lk-t').textContent = s('locked');
+      lockEl.querySelector('.lk-s').textContent = s('unlockHint');
+      t0 = performance.now();
+      lockEl.classList.add('holding');
+      const loop = () => {
+        const f = Math.min(1, (performance.now() - t0) / 3000);
+        ring.style.strokeDashoffset = 289 * (1 - f);
+        if (f >= 1) { stop(); ctx.locked = false; A.sound.long(); S.toast(s('unlocked')); S.tick(0); return; }
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => lockEl.addEventListener(ev, stop));
+  }
+  S.lockText = () => { lockEl.querySelector('.lk-t').textContent = s('locked'); lockEl.querySelector('.lk-s').textContent = s('unlockHint'); };
+
+  /* ================= blank (screen off) ================= */
+  S.types.blank = function () {
+    const el = div('');
+    el.addEventListener('pointerdown', () => E.trigger('wake'));
+    return { el, bar: 'none', key() { E.trigger('wake'); } };
+  };
+
+  /* ================= splash ================= */
+  S.types.splash = function (node) {
+    const p = node.params || {};
+    const el = div('', `<div class="sp-glow"></div>${img(p.image || 'logo', 'splash-img')}<div class="sp-line"></div>${t(p.text) ? `<div class="splash-text">${esc(t(p.text))}</div>` : ''}`);
+    let tt = 0, done = false;
+    const fire = () => { if (!done) { done = true; E.trigger('timeout'); } };
+    el.addEventListener('pointerup', fire);
+    return { el, bar: 'none', tick(dt) { tt += dt; if (tt >= (+p.duration || 2)) fire(); }, key: fire };
+  };
+
+  /* ================= standby (oven off, clock) ================= */
+  S.types.standby = function (node) {
+    const p = node.params || {};
+    const el = div('', `<div class="sb-bg" style="background-image:url('${A.asset('home_bg')}')"></div>
+      <div class="sb-hot">${ico('hot')}<span></span></div>
+      <div class="sb-time"></div><div class="sb-date"></div>
+      <button class="sb-power" data-tr="power" aria-label="power"><span class="sb-ring"></span>${ico('power')}</button>
+      <div class="sb-hint">${esc(t(p.hint) || s('tapToOn'))}</div>
+      <button class="sb-side sb-timer" data-tr="timer">${ico('timer')}<span></span></button>
+      <button class="sb-side sb-lamp" data-tr="lamp">${ico('lamp')}</button>`);
+    const T = el.querySelector('.sb-time'), D = el.querySelector('.sb-date'), K = el.querySelector('.sb-timer span');
+    const hot = el.querySelector('.sb-hot'), lamp = el.querySelector('.sb-lamp');
+    let acc = 1;
+    const draw = () => {
+      const d = A.now();
+      T.innerHTML = num(A.pad(d.getHours())) + '<b>:</b>' + num(A.pad(d.getMinutes()));
+      D.textContent = A.dateText(d);
+      K.textContent = ctx.ktimer ? A.mmss(ctx.ktimer.left) : '';
+      el.classList.toggle('kt-on', !!ctx.ktimer);
+      hot.classList.toggle('on', ctx.ovenTemp > 50);
+      hot.querySelector('span').textContent = A.deg(ctx.ovenTemp);
+      lamp.classList.toggle('lit', ctx.lamp);
+      el.classList.toggle('awake', performance.now() - ctx.lastInput < 8000);
+    };
+    draw();
+    return { el, bar: 'none', tick(dt) { acc += dt; if (acc > 0.25) { acc = 0; draw(); } }, key(k) { if (k === 'enter') E.trigger('power'); } };
+  };
+
+  /* ================= menus ================= */
+  function cond(c) {
+    if (c === 'cooking') return E.cooking();
+    if (c === '!cooking') return !E.cooking();
+    return true;
+  }
+  function progDesc(pr) {
+    const m = E.mode(pr.mode);
+    const parts = [];
+    if (pr.steps) return pr.steps.map((x) => t(E.mode(x.mode).name)).join(' › ');
+    if (pr.perKg) parts.push(A.kg(pr.weight || 0.5));
+    if (m.heat !== false && pr.temp) parts.push(A.deg(pr.temp));
+    parts.push(A.durText(+pr.time || 0));
+    return parts.join('  ·  ');
+  }
+  S.menuItems = function (node) {
+    const p = node.params || {};
+    let arr = (node.items || []).filter((it) => !it.showIf || cond(it.showIf)).map((it) => Object.assign({}, it, { kind: 'static' }));
+    const src = p.source, P = A.project;
+    const fromProg = (pr) => ({ id: pr.id, label: pr.name, desc: progDesc(pr), icon: pr.image || 'mode_' + pr.mode, kind: 'src', payload: { id: pr.id } });
+    if (src === 'modes') arr = arr.concat(P.modes.map((m) => ({ id: m.id, label: m.name, desc: m.desc, icon: 'mode_' + m.id, kind: 'src', payload: { id: m.id } })));
+    else if (src && src.indexOf('programs:') === 0) arr = arr.concat(P.programs.filter((x) => x.group === src.split(':')[1]).map(fromProg));
+    else if (src === 'saved') arr = arr.concat((P.saved || []).map(fromProg));
+    return arr;
+  };
+  /* Right-hand value of a settings row. */
+  function itemValue(it) {
+    switch (it.sub) {
+      case 'lang': return { fa: 'فارسی', en: 'English', tr: 'Türkçe' }[ctx.lang];
+      case 'clock': return A.clockText(A.now());
+      case 'date': return A.dateText(A.now()).replace(/^[^،,]+[،,]\s*/, '');
+      case 'bright': return A.num(ctx.bright) + '%';
+      case 'volume': return s({ high: 'steamHigh', medium: 'steamMed', low: 'steamLow', off: 'off' }[ctx.volume] || 'on');
+      case 'unit': return A.unit();
+      case 'lamp': return ctx.lamp ? s('on') : s('off');
+    }
+    return '';
+  }
+  function select(node, it) {
+    const k = 'item:' + it.id;
+    if (node.on && node.on[k]) E.trigger(k, it.payload || it);
+    else if (it.kind === 'src') E.trigger('pick', it.payload);
+    else E.trigger('press', it);
+  }
+
+  S.types.menu = function (node) {
+    const p = node.params || {};
+    const items = S.menuItems(node);
+    const layout = p.layout || 'list';
+    const make = LAYOUTS[layout] || LAYOUTS.list;
+    if (!items.length && layout !== 'actions') {
+      const el = div('m-emptywrap', `${img(p.headerImage || 'pr_saved', 'empty-img')}<div class="m-empty">${esc(t(p.empty) || '—').replace(/\n/g, '<br>')}</div>`);
+      return { el };
+    }
+    return make(node, p, items);
+  };
+
+  const LAYOUTS = {};
+
+  /* ---- cover: the Bingo main-menu design. 3D carousel of cards, title above, description below. ---- */
+  LAYOUTS.cover = function (node, p, items) {
+    const n = items.length;
+    const sq = p.aspect === '1/1';
+    const bg = p.background ? `<div class="cv-bg" style="background-image:url('${A.asset(p.background)}')"></div>` : '<div class="cv-bg plain"></div>';
+    const el = div('cover' + (sq ? ' sq' : ''), `${bg}<div class="cv-stage"><div class="cv-track">${items.map((it, i) => `
+      <div class="cv-card" data-i="${i}"><div class="cv-title">${duo(it.label)}</div>
+        <div class="cv-inner">${sq ? `<span class="cv-glow"></span>${pic(it.icon, 'cv-pic')}` : img(it.icon, 'cv-img')}</div></div>`).join('')}</div></div>
+      <div class="cv-desc"></div><div class="cv-dots">${n > 1 ? items.map((_, i) => `<i data-act="dot" data-i="${i}"></i>`).join('') : ''}</div>`);
+    const stage = el.querySelector('.cv-stage'), cards = A.$$('.cv-card', el), descEl = el.querySelector('.cv-desc'), dots = A.$$('.cv-dots i', el);
+    const wrapI = (v) => ((v % n) + n) % n;
+    const dist = (from, to) => wrapI(to - from + n / 2) - n / 2;
+    let focus = enterDir === 'back' || enterDir === 'none' ? E.mem[E.cur] || 0 : 0;
+    if (focus >= n) focus = 0;
+    let current = focus, target = focus, active = -1, frame = 0, prevT = 0, drag = null, lastSound = focus;
+    const cardW = sq ? 236 : 344, cardH = sq ? 236 : 258;
+    el.style.setProperty('--cw', cardW + 'px');
+    el.style.setProperty('--ch', cardH + 'px');
+    const dirS = () => (rtl() ? -1 : 1);
+    function render() {
+      const sel = wrapI(Math.round(current));
+      const spread = sq ? 210 : 178;
+      cards.forEach((c, i) => {
+        const d = n > 1 ? dist(current, i) : 0, a = Math.abs(d), sg = Math.sign(d);
+        const x = dirS() * sg * (Math.min(a, 1) * spread + Math.max(0, a - 1) * (sq ? 120 : 76));
+        const sc = Math.max(0.6, 1 - a * (sq ? 0.2 : 0.13));
+        c.style.transform = `translate(-50%,-50%) translateX(${x.toFixed(1)}px) rotateY(${(-dirS() * sg * Math.min(a, 1) * 24).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        c.style.opacity = a > 2.6 ? 0 : Math.max(0.18, 1 - a * (sq ? 0.42 : 0.26)).toFixed(3);
+        c.style.zIndex = Math.round(100 - a * 20);
+        c.style.filter = `brightness(${Math.max(0.45, 1 - a * 0.2).toFixed(2)})`;
+        c.classList.toggle('on', i === sel);
+      });
+      if (sel !== active) {
+        active = sel;
+        E.mem[E.cur] = sel;
+        descEl.textContent = items[sel].desc ? t(items[sel].desc) : '';
+        descEl.classList.remove('swap'); void descEl.offsetWidth; descEl.classList.add('swap');
+        dots.forEach((d, i) => d.classList.toggle('on', i === sel));
+      }
+      const r = Math.round(current);
+      if (r !== lastSound) { lastSound = r; A.sound.tick(); }
+    }
+    function animate(time) {
+      frame = 0;
+      const el2 = prevT ? Math.min(40, time - prevT) : 16.7;
+      prevT = time;
+      if (!drag) {
+        current += (target - current) * (1 - Math.exp(-el2 / 85));
+        if (Math.abs(target - current) < 0.001) current = target;
+      }
+      render();
+      if (!drag && current !== target) frame = requestAnimationFrame(animate);
+      else { prevT = 0; if (!drag) { current = n ? wrapI(current) : 0; target = current; lastSound = Math.round(current); } }
+    }
+    const req = () => { if (!frame) frame = requestAnimationFrame(animate); };
+    const goTo = (i) => { target = Math.round(target) + dist(wrapI(Math.round(target)), i); req(); };
+    const step = (d) => { target = Math.round(target) + d; req(); };
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (drag || !e.isPrimary || (e.button !== undefined && e.button > 0)) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, time: performance.now(), v: 0, start: current, moved: false, card: e.target.closest('.cv-card') };
+      target = current;
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* optional */ }
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const sc = (A.device && A.device.scale) || 1;
+      const now = performance.now(), dx = (e.clientX - drag.x) / sc;
+      if (now - drag.time > 0) drag.v = ((e.clientX - drag.lastX) / sc) / (now - drag.time);
+      drag.lastX = e.clientX; drag.time = now;
+      if (Math.hypot(dx, (e.clientY - drag.y) / sc) > 10) drag.moved = true;
+      if (drag.moved && n > 1) { current = drag.start - (dirS() * dx) / (sq ? 190 : 200); target = current; req(); }
+    });
+    const end = (e, cancelled) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const g = drag, now = performance.now();
+      drag = null;
+      if (cancelled) target = Math.round(current);
+      else if (g.moved) {
+        const v = now - g.time < 100 ? g.v : 0;
+        target = Math.round(current);
+        if (Math.abs(v) > 0.3) target = Math.round(current - dirS() * Math.sign(v) * 0.55);
+      } else if (g.card) {
+        const i = +g.card.dataset.i;
+        if (i === wrapI(Math.round(current))) { A.sound.tap(); g.card.classList.add('pick'); setTimeout(() => select(node, items[i]), 120); }
+        else { A.sound.tap(); goTo(i); }
+      }
+      req();
+    };
+    stage.addEventListener('pointerup', (e) => end(e, false));
+    stage.addEventListener('pointercancel', (e) => end(e, true));
+    let wAcc = 0, wLast = 0, wStep = 0;
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const now = performance.now();
+      const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (now - wLast > 150) wAcc = 0;
+      wLast = now; wAcc += raw;
+      if (Math.abs(wAcc) >= 30 && now - wStep > 260) { step(Math.sign(wAcc)); wStep = now; wAcc = 0; }
+    }, { passive: false });
+    render();
+    return {
+      el,
+      act(name, b) { if (name === 'dot') goTo(+b.dataset.i); },
+      key(k) {
+        if (k === 'left' || k === 'right') step((k === 'right' ? 1 : -1) * dirS());
+        else if (k === 'enter') select(node, items[wrapI(Math.round(target))]);
+      },
+    };
+  };
+
+  /* ---- grid: touch tiles (recipes, defrost, favourites). Scrolls up/down when there are many. ---- */
+  LAYOUTS.grid = function (node, p, items) {
+    const cols = +p.cols || (items.length <= 3 ? items.length : items.length <= 8 ? Math.ceil(items.length / 2) : 4);
+    const el = div('grid-wrap', `<div class="tiles" style="--cols:${cols}">${items.map((it, i) =>
+      `<button class="tile" data-act="pick" data-i="${i}"><span class="tl-pic"><span class="cv-glow"></span>${pic(it.icon)}</span><span class="tl-name">${esc(t(it.label))}</span><span class="tl-desc">${esc(it.desc ? t(it.desc) : '')}</span></button>`).join('')}</div>`);
+    if (items.length > cols * 2) el.classList.add('scroll');
+    const tiles = A.$$('.tile', el);
+    let focus = E.mem[E.cur] || 0;
+    if (focus >= items.length) focus = 0;
+    const draw = () => tiles.forEach((x, i) => x.classList.toggle('kf', i === focus && el.classList.contains('keys')));
+    return {
+      el,
+      enter() { if (focus > 2 * cols - 1) tiles[focus].scrollIntoView({ block: 'center' }); },
+      act(name, b) { focus = +b.dataset.i; E.mem[E.cur] = focus; select(node, items[focus]); },
+      key(k) {
+        el.classList.add('keys');
+        const d = { left: rtl() ? 1 : -1, right: rtl() ? -1 : 1, up: -cols, down: cols }[k];
+        if (d) { focus = A.clamp(focus + d, 0, items.length - 1); tiles[focus].scrollIntoView({ block: 'nearest' }); }
+        else if (k === 'enter') select(node, items[focus]);
+        E.mem[E.cur] = focus;
+        draw();
+      },
+    };
+  };
+
+  /* ---- list: settings rows (two columns on this wide screen) and choice lists with a check mark ---- */
+  LAYOUTS.list = function (node, p, items) {
+    const cols = +p.cols || 1;
+    const isChecked = (it) => p.checkField && String(A.getPath(ctx, p.checkField)) === String(it.value != null ? it.value : it.id);
+    const el = div('list-wrap' + (cols > 1 ? ' two' : '') + (p.checkField ? ' choice' : ''), `<div class="rows" style="--cols:${cols}">${items.map((it, i) =>
+      `<button class="row${isChecked(it) ? ' checked' : ''}" data-act="pick" data-i="${i}">${it.icon ? `<span class="rw-ic">${img(it.icon)}</span>` : ''}<span class="rw-l">${esc(t(it.label))}</span>
+        <span class="rw-v">${esc(itemValue(it) || '')}</span>${p.checkField ? `<span class="rw-chk">${ico('check')}</span>` : `<span class="rw-chev">${ico('chev')}</span>`}</button>`).join('')}</div>`);
+    if (items.length > (cols > 1 ? 10 : 6)) el.classList.add('scroll');
+    const rows = A.$$('.row', el);
+    let focus = Math.max(0, items.findIndex(isChecked));
+    if (!p.checkField) focus = E.mem[E.cur] || 0;
+    return {
+      el,
+      act(name, b) { focus = +b.dataset.i; E.mem[E.cur] = focus; select(node, items[focus]); },
+      key(k) {
+        el.classList.add('keys');
+        const d = { up: -cols, down: cols, left: rtl() ? 1 : -1, right: rtl() ? -1 : 1 }[k];
+        if (d) focus = A.clamp(focus + (cols > 1 ? d : Math.sign(d) * (k === 'up' || k === 'down' ? 1 : 0)), 0, items.length - 1);
+        else if (k === 'enter') return select(node, items[focus]);
+        rows.forEach((r, i) => r.classList.toggle('kf', i === focus));
+        rows[focus].scrollIntoView({ block: 'nearest' });
+      },
+      tick() { rows.forEach((r, i) => { const v = r.querySelector('.rw-v'); const x = itemValue(items[i]) || ''; if (v.textContent !== x) v.textContent = x; }); },
+    };
+  };
+
+  /* ---- actions: big picture + message + a row of large buttons (cooking finished) ---- */
+  LAYOUTS.actions = function (node, p, items) {
+    const sel = ctx.sel;
+    const el = div('acts', `<div class="cv-bg plain"></div>${p.headerImage ? img(p.headerImage, 'ac-hero') : ''}<div class="ac-head">${esc(t(p.header))}</div>
+      <div class="ac-sub">${sel ? esc(t(sel.name)) + ' · ' : ''}${esc(s('done'))}</div>
+      <div class="ac-btns">${items.map((it, i) => `<button class="ac-b${i === items.length - 1 ? ' main' : ''}" data-act="pick" data-i="${i}">${img(it.icon)}<span>${esc(t(it.label))}</span></button>`).join('')}</div>`);
+    let focus = items.length - 1;
+    return {
+      el, bar: 'sub', title: '',
+      act(name, b) { select(node, items[+b.dataset.i]); },
+      key(k) {
+        if (k === 'enter') return select(node, items[focus]);
+        if (k === 'left' || k === 'right') focus = A.clamp(focus + (k === 'right' ? 1 : -1) * (rtl() ? -1 : 1), 0, items.length - 1);
+        A.$$('.ac-b', el).forEach((b, i) => b.classList.toggle('kf', i === focus));
+      },
+    };
+  };
+
+  /* ================= setup: picture + parameter tiles + START ================= */
+  const FIELD_ICON = { temp: 'temp', time: 'clock', start: 'play', steam: 'drop', weight: 'door', delay: 'timer' };
+  S.types.setup = function (node) {
+    const sel = E.ensureSel();
+    const p = node.params || {};
+    const m = E.mode(sel.mode);
+    const show = (r) => {
+      if (r.field === 'temp' && m.heat === false) return false;
+      if (r.showIf === 'steam') return !!m.steam;
+      if (r.showIf === 'weight') return !!sel.perKg;
+      return true;
+    };
+    const rows = (p.rows || []).filter(show);
+    const lab = { temp: s('temp'), time: s('time'), start: s('startMode'), steam: s('steam'), weight: s('weight') };
+    const val = (f) => {
+      if (f === 'temp') return A.deg(sel.temp);
+      if (f === 'time') return sel.time ? A.durText(sel.time) : s('noTimer');
+      if (f === 'start') return sel.start === 'delay' ? s('delayed') + ' · ' + A.hm(sel.delay) : s(sel.start === 'preheat' ? 'preheat' : 'now');
+      if (f === 'steam') return s({ low: 'steamLow', medium: 'steamMed', high: 'steamHigh' }[sel.steam] || 'steamMed');
+      if (f === 'weight') return A.kg(sel.weight || 0.5);
+      return esc(A.getPath(ctx, f));
+    };
+    const elems = (m.relays || []).map((k) => `<i class="el-${k}">${esc(t(RELAY_LABEL[k]) || k)}</i>`).join('');
+    const el = div('', `<div class="cv-bg plain"></div>
+      <div class="su-side"><div class="su-pic"><span class="cv-glow"></span>${pic(sel.image, 'su-img')}</div>
+        <div class="su-name">${esc(t(sel.name))}</div><div class="su-mode">${sel.kind === 'mode' || t(m.name) === t(sel.name) ? esc(t(m.desc)) : esc(t(m.name))}</div>
+        <div class="su-elems">${elems}</div>
+        ${p.noFav ? '' : `<button class="su-fav" data-tr="item:fav" aria-label="favourite">${ico('heart')}</button>`}</div>
+      <div class="su-tiles n${rows.length}">${rows.map((r) => `<button class="su-t" data-tr="item:${esc(r.id)}">${ico(FIELD_ICON[r.field] || 'chev')}<span>${esc(t(r.label) || lab[r.field] || r.field)}</span><b>${val(r.field)}</b></button>`).join('')}</div>
+      <button class="go-btn su-go" data-tr="item:go">${ico('play')}<span>${esc(t(p.goLabel) || s('start'))}</span></button>`);
+    return {
+      el,
+      title: duo(sel.name),
+      key(k) {
+        const bs = A.$$('[data-tr]', el);
+        let f = bs.findIndex((b) => b.classList.contains('kf'));
+        if (k === 'enter') { if (f < 0) f = bs.length - 1; return S.fire(bs[f]); }
+        const d = k === 'down' || k === (rtl() ? 'left' : 'right') ? 1 : k === 'up' || k === (rtl() ? 'right' : 'left') ? -1 : 0;
+        f = f < 0 ? bs.length - 1 : (f + d + bs.length) % bs.length;
+        bs.forEach((b, i) => b.classList.toggle('kf', i === f));
+      },
+    };
+  };
+
+  /* ================= value: big number, drag ruler, − / +, presets, OK ================= */
+  const TICK = 16;
+  S.types.value = function (node) {
+    E.ensureSel();
+    const p = node.params || {};
+    if (p.init === 'clock' || p.init === 'date') return drumView(node);
+    const key = p.field || 'temp';
+    const F = E.fields[key] || E.fields.temp;
+    const orig = F.get();
+    const min = F.min(), max = F.max(), st = F.step;
+    const steps = Math.round((max - min) / st);
+    const idxOf = (v) => Math.round((v - min) / st);
+    const valOf = (i) => +(min + A.clamp(i, 0, steps) * st).toFixed(2);
+    let v = A.clamp(orig, min, max);
+    const disabled = F.disabled && F.disabled();
+    const unit = F.unit ? F.unit() : '';
+    // ruler: one tick per step, a label every "big" units
+    const bigEvery = Math.max(1, Math.round((F.big || st * 5) / st));
+    let ticks = '';
+    for (let i = 0; i <= steps; i++) {
+      const big = i % bigEvery === 0;
+      ticks += `<i class="${big ? 'b' : ''}" style="left:${i * TICK}px">${big ? `<em>${F.fmt(valOf(i))}</em>` : ''}</i>`;
+    }
+    const chips = F.chips ? F.chips() : [];
+    const el = div(F.heat ? 'heat' : '', `<div class="cv-bg plain"></div>
+      <button class="vb-pm minus" data-act="minus" data-repeat aria-label="minus">${ico('minus')}</button>
+      <div class="vb-big"></div><div class="vb-sub"></div>
+      <button class="vb-pm plus" data-act="plus" data-repeat aria-label="plus">${ico('plus')}</button>
+      <div class="ruler"><div class="ru-strip" style="width:${steps * TICK}px">${ticks}</div><div class="ru-mark"></div></div>
+      <div class="vb-chips">${chips.map((c) => `<button class="chip" data-act="chip" data-v="${c}">${F.fmt(c)}${unit && key !== 'time' ? `<small>${esc(unit)}</small>` : ''}</button>`).join('')}</div>
+      <button class="go-btn vb-ok" data-tr="ok">${ico('check')}<span>${esc(s('ok'))}</span></button>`);
+    const big = el.querySelector('.vb-big'), sub = el.querySelector('.vb-sub'), strip = el.querySelector('.ru-strip'), ruler = el.querySelector('.ruler');
+    const chipEls = A.$$('.chip', el);
+    let pos = idxOf(v), anim = 0;
+    const place = (i) => { strip.style.transform = `translateX(${(-i * TICK).toFixed(1)}px)`; };
+    const draw = () => {
+      big.innerHTML = disabled ? `<small>${esc(s('noHeat'))}</small>` : `${F.fmt(v)}${unit ? `<span>${esc(unit)}</span>` : ''}`;
+      sub.textContent = F.sub ? F.sub(v) : '';
+      chipEls.forEach((c) => c.classList.toggle('on', +c.dataset.v === v));
+      el.classList.toggle('at-min', v <= min);
+      el.classList.toggle('at-max', v >= max);
+    };
+    const setV = (nv, fromRuler) => {
+      nv = A.clamp(+(+nv).toFixed(2), min, max);
+      if (nv === v) return false;
+      v = nv; F.set(v);
+      if (!fromRuler) { pos = idxOf(v); place(pos); }
+      draw();
+      return true;
+    };
+    if (disabled) el.classList.add('disabled');
+    place(pos); draw();
+    // ruler drag with momentum
+    let drag = null;
+    ruler.addEventListener('pointerdown', (e) => {
+      if (disabled) return;
+      cancelAnimationFrame(anim);
+      drag = { id: e.pointerId, x: e.clientX, p0: pos, t: performance.now(), lx: e.clientX, vel: 0 };
+      ruler.classList.add('dragging');
+      try { ruler.setPointerCapture(e.pointerId); } catch (err) { /* optional */ }
+    });
+    ruler.addEventListener('pointermove', (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const sc = (A.device && A.device.scale) || 1, now = performance.now();
+      if (now - drag.t > 0) drag.vel = ((e.clientX - drag.lx) / sc) / (now - drag.t);
+      drag.t = now; drag.lx = e.clientX;
+      pos = A.clamp(drag.p0 - (e.clientX - drag.x) / sc / TICK, 0, steps);
+      place(pos);
+      if (setV(valOf(Math.round(pos)), true)) A.sound.tick();
+    });
+    const endDrag = (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      let vel = performance.now() - drag.t < 90 ? -drag.vel / TICK * 16 : 0; // steps per frame
+      drag = null;
+      ruler.classList.remove('dragging');
+      const glide = () => {
+        if (Math.abs(vel) < 0.05) { pos = Math.round(pos); place(pos); setV(valOf(pos), true); return; }
+        pos = A.clamp(pos + vel, 0, steps); vel *= 0.92;
+        if (pos === 0 || pos === steps) vel = 0;
+        place(pos);
+        if (setV(valOf(Math.round(pos)), true)) A.sound.tick();
+        anim = requestAnimationFrame(glide);
+      };
+      glide();
+    };
+    ruler.addEventListener('pointerup', endDrag);
+    ruler.addEventListener('pointercancel', endDrag);
+    ruler.addEventListener('wheel', (e) => { e.preventDefault(); if (!disabled && setV(v + Math.sign(e.deltaY || e.deltaX) * st)) A.sound.tick(); }, { passive: false });
+    const nudge = (d) => { if (disabled || !setV(v + d * st)) bump(el.querySelector(d > 0 ? '.plus' : '.minus')); };
+    return {
+      el,
+      title: esc(t(p.label) || s(F.label)),
+      act(name, b) {
+        if (name === 'minus') nudge(-1);
+        else if (name === 'plus') nudge(1);
+        else if (name === 'chip') setV(+b.dataset.v);
+      },
+      key(k) {
+        if (k === 'right' || k === 'up') nudge(1);
+        else if (k === 'left' || k === 'down') nudge(-1);
+        else if (k === 'enter') E.trigger('ok');
+      },
+      back() { F.set(orig); }, // ‹ = cancel: the old value comes back
+    };
+  };
+
+  /* Clock (h:m) and date (d m y, Jalali in Persian): scrolling drums like a phone. */
+  function drumView(node) {
+    const p = node.params || {};
+    const d = A.now();
+    let cols;
+    if (p.init === 'clock') {
+      cols = [
+        { k: 'h', label: s('hour'), v: d.getHours(), min: 0, max: 23 },
+        { k: 'm', label: s('minute'), v: d.getMinutes(), min: 0, max: 59 },
+      ];
+    } else {
+      const fa = A.lang() === 'fa';
+      const [y, m, dd] = fa ? A.g2j(d.getFullYear(), d.getMonth() + 1, d.getDate()) : [d.getFullYear(), d.getMonth() + 1, d.getDate()];
+      cols = [
+        { k: 'd', label: s('day'), v: dd, min: 1, max: 31 },
+        { k: 'm', label: s('month'), v: m, min: 1, max: 12, name: fa ? 'j' : 'g', wide: true },
+        { k: 'y', label: s('year'), v: y, min: fa ? 1400 : 2020, max: fa ? 1430 : 2050 },
+      ];
+    }
+    const RH = 54;
+    const fmt = (c, v) => (c.name ? A.monthName(c.name, v) : num(c.k === 'y' ? v : A.pad(v)));
+    const el = div('', `<div class="cv-bg plain"></div><div class="drums${p.init === 'clock' ? ' clock' : ''}"><div class="dr-band"></div>${cols.map((c, ci) => `
+      <div class="drum${c.wide ? ' wide' : ''}" data-c="${ci}"><div class="dr-lab">${esc(c.label)}</div><div class="dr-win"><div class="dr-strip">${
+        Array.from({ length: c.max - c.min + 1 }, (_, i) => `<i>${fmt(c, c.min + i)}</i>`).join('')}</div></div></div>${p.init === 'clock' && ci === 0 ? '<b class="dr-colon">:</b>' : ''}`).join('')}</div>
+      <button class="go-btn vb-ok" data-tr="ok">${ico('check')}<span>${esc(s('ok'))}</span></button>`);
+    const drums = A.$$('.drum', el);
+    if (p.init === 'clock') el.querySelector('.drums').setAttribute('dir', 'ltr');
+    cols.forEach((c, ci) => {
+      const win = drums[ci].querySelector('.dr-win'), strip = drums[ci].querySelector('.dr-strip'), cells = A.$$('i', strip);
+      let pos = c.v - c.min, drag = null, anim = 0;
+      const n = c.max - c.min;
+      const place = () => {
+        strip.style.transform = `translateY(${(RH * 2 - pos * RH).toFixed(1)}px)`;
+        const r = Math.round(pos);
+        cells.forEach((x, i) => { const a = Math.abs(i - pos); x.style.opacity = a > 2.6 ? 0 : (1 - a * 0.33).toFixed(2); x.classList.toggle('on', i === r); });
+        if (c.min + r !== c.v) { c.v = c.min + r; A.sound.tick(); }
+      };
+      place();
+      win.addEventListener('pointerdown', (e) => {
+        cancelAnimationFrame(anim);
+        drag = { id: e.pointerId, y: e.clientY, p0: pos, t: performance.now(), ly: e.clientY, vel: 0 };
+        try { win.setPointerCapture(e.pointerId); } catch (err) { /* optional */ }
+      });
+      win.addEventListener('pointermove', (e) => {
+        if (!drag || drag.id !== e.pointerId) return;
+        const sc = (A.device && A.device.scale) || 1, now = performance.now();
+        if (now - drag.t > 0) drag.vel = ((e.clientY - drag.ly) / sc) / (now - drag.t);
+        drag.t = now; drag.ly = e.clientY;
+        pos = A.clamp(drag.p0 - (e.clientY - drag.y) / sc / RH, 0, n);
+        place();
+      });
+      const end = (e) => {
+        if (!drag || drag.id !== e.pointerId) return;
+        const moved = Math.abs(e.clientY - drag.y) > 6;
+        let vel = performance.now() - drag.t < 90 ? -drag.vel / RH * 16 : 0;
+        if (!moved) { // a touch on a row above / below the band moves to it
+          const r = win.getBoundingClientRect(), sc = (A.device && A.device.scale) || 1;
+          pos = A.clamp(Math.round(pos + Math.round(((e.clientY - r.top) / sc - RH * 2.5) / RH)), 0, n);
+        }
+        drag = null;
+        const glide = () => {
+          if (Math.abs(vel) < 0.04) { pos = Math.round(pos); place(); return; }
+          pos = A.clamp(pos + vel, 0, n); vel *= 0.9; place();
+          anim = requestAnimationFrame(glide);
+        };
+        glide();
+      };
+      win.addEventListener('pointerup', end);
+      win.addEventListener('pointercancel', end);
+      win.addEventListener('wheel', (e) => { e.preventDefault(); pos = A.clamp(Math.round(pos) + Math.sign(e.deltaY), 0, n); place(); }, { passive: false });
+      c.nudge = (dd) => { pos = A.clamp(Math.round(pos) + dd, 0, n); place(); };
+    });
+    let kc = 0;
+    const save = () => {
+      const o = {};
+      cols.forEach((c) => (o[c.k] = c.v));
+      if (p.init === 'clock') ctx._clock = o;
+      else ctx._date = { cal: A.lang() === 'fa' ? 'j' : 'g', y: o.y, m: o.m, d: o.d };
+    };
+    // the OK touch saves first, then follows its edge
+    el.querySelector('.vb-ok').addEventListener('pointerdown', save, true);
+    return {
+      el,
+      title: esc(t(p.label)),
+      key(k) {
+        if (k === 'up' || k === 'down') cols[kc].nudge(k === 'down' ? 1 : -1);
+        else if (k === 'left' || k === 'right') kc = A.clamp(kc + (k === 'right' ? 1 : -1), 0, cols.length - 1);
+        else if (k === 'enter') { save(); E.trigger('ok'); }
+        drums.forEach((x, i) => x.classList.toggle('kf', i === kc));
+      },
+    };
+  }
+
+  /* ================= steps: multi-step program builder ================= */
+  S.types.steps = function (node) {
+    const P = A.project, M = ctx.multi;
+    const max = +P.settings.maxSteps || 3;
+    const total = M.steps.reduce((a, x) => a + (+x.time || 0), 0);
+    const card = (st, i) => {
+      const m = E.mode(st.mode);
+      return `<div class="st-card" data-tr="item:edit" data-payload='{"index":${i}}'><b class="st-n">${num(i + 1)}</b>
+        <button class="st-del" data-act="del" data-i="${i}" aria-label="delete">${ico('close')}</button>
+        <span class="st-pic"><span class="cv-glow"></span>${pic('mode_' + st.mode)}</span><span class="st-name">${esc(t(m.name))}</span>
+        <span class="st-val">${m.heat === false ? esc(s('noHeat')) : A.deg(st.temp)} · ${A.durText(st.time)}</span></div>`;
+    };
+    const parts = M.steps.map(card);
+    if (M.steps.length < max) parts.push(`<div class="st-card add" data-tr="item:add">${ico('plus')}<span>${esc(s('addStep'))}</span><small>${esc(s('step'))} ${num(M.steps.length + 1)}</small></div>`);
+    const el = div('', `<div class="cv-bg plain"></div><div class="st-row">${parts.join(`<span class="st-arrow">${ico('chev')}</span>`)}</div>
+      <div class="st-foot"><span class="st-total">${M.steps.length ? ico('clock') + A.durText(total) : esc(s('noSteps'))}</span><span class="st-max">${esc(s('maxSteps'))}</span></div>
+      <button class="go-btn st-go${M.steps.length ? '' : ' off'}" data-tr="item:go">${ico('play')}<span>${esc(s('start'))}</span></button>`);
+    return {
+      el,
+      act(name, b) {
+        if (name === 'del') { M.steps.splice(+b.dataset.i, 1); E.refresh(); }
+      },
+      key(k) {
+        const bs = A.$$('[data-tr]', el);
+        let f = bs.findIndex((b) => b.classList.contains('kf'));
+        if (k === 'enter') return f >= 0 && S.fire(bs[f]);
+        f = (f + ((k === 'right') !== rtl() ? 1 : -1) + bs.length) % bs.length;
+        bs.forEach((b, i) => b.classList.toggle('kf', i === f));
+      },
+    };
+  };
+
+  /* ================= running: cooking dashboard ================= */
+  const RR = 136, RC = 2 * Math.PI * RR;
+  const RELAY_LABEL = {
+    top: { fa: 'بالا', en: 'Top', tr: 'Üst' }, bottom: { fa: 'پایین', en: 'Bottom', tr: 'Alt' }, grill: { fa: 'گریل', en: 'Grill', tr: 'Izgara' },
+    ring: { fa: 'حلقوی', en: 'Ring', tr: 'Halka' }, fan: { fa: 'فن', en: 'Fan', tr: 'Fan' }, turnspit: { fa: 'سیخ', en: 'Spit', tr: 'Şiş' },
+    steam: { fa: 'بخار', en: 'Steam', tr: 'Buhar' }, lamp: { fa: 'چراغ', en: 'Light', tr: 'Lamba' },
+  };
+  S.RELAY_LABEL = RELAY_LABEL;
+  S.types.running = function () {
+    const el = div('', `<div class="cv-bg plain"></div>
+      <div class="rn-ring"><svg viewBox="0 0 320 320"><circle class="rr-track" cx="160" cy="160" r="${RR}"/>
+        <circle class="rr-val" cx="160" cy="160" r="${RR}" style="stroke-dasharray:0 ${RC}"/><circle class="rr-dot" cx="160" cy="24" r="8"/></svg>
+        <div class="rn-phase"></div><div class="rn-big"></div><div class="rn-sub"></div></div>
+      <div class="rn-side">
+        <div class="rn-head"><span class="rn-pic"></span><div><div class="rn-name"></div><div class="rn-step"></div></div></div>
+        <div class="rn-temp"><div class="rn-now"></div><div class="rn-target"></div><div class="rn-bar"><i></i></div></div>
+        <div class="rn-elems"></div>
+        <div class="rn-btns">
+          <button class="rb" data-tr="temp">${ico('temp')}<span>${esc(s('temp'))}</span></button>
+          <button class="rb" data-tr="time">${ico('clock')}<span>${esc(s('time'))}</span></button>
+          <button class="rb rb-pause" data-tr="pause">${ico('pause')}<span>${esc(s('pause'))}</span></button>
+          <button class="rb rb-stop" data-tr="stop">${ico('stop')}<span>${esc(s('stop'))}</span></button>
+        </div>
+      </div><div class="rn-door">${ico('door')}<span>${esc(s('doorOpen'))}</span></div>`);
+    const q = (c) => el.querySelector(c);
+    const ring = q('.rr-val'), dot = q('.rr-dot'), phase = q('.rn-phase'), big = q('.rn-big'), sub = q('.rn-sub');
+    const picEl = q('.rn-pic'), name = q('.rn-name'), stepEl = q('.rn-step'), nowEl = q('.rn-now'), tgt = q('.rn-target'), bar = q('.rn-bar i'), elems = q('.rn-elems');
+    const pauseB = q('.rb-pause');
+    let acc = 1, elemKey = '', picKey = '', pauseKey = '';
+    const draw = () => {
+      const c = ctx.cook;
+      if (!c) { phase.textContent = s('noCook'); big.textContent = '—'; sub.textContent = ''; return; }
+      const sel = E.ensureSel();
+      const m = E.mode(c.mode);
+      if (picKey !== sel.image) { picKey = sel.image; picEl.innerHTML = pic(sel.image); }
+      name.textContent = t(sel.name);
+      stepEl.textContent = c.steps ? s('step') + ' ' + num(c.stepIdx + 1) + ' / ' + num(c.steps.length) + ' · ' + t(m.name) : sel.kind === 'mode' ? t(m.desc) : t(m.name);
+      let ratio = 0, cls = '';
+      if (c.phase === 'delay') {
+        phase.textContent = s('waiting');
+        big.textContent = A.mmss(c.delayLeft);
+        sub.textContent = s('startsAt') + ' ' + A.clockText(new Date(A.now().getTime() + c.delayLeft * 1000));
+        ratio = 1 - c.delayLeft / Math.max(1, c.delayTotal); cls = 'dim';
+      } else if (c.phase === 'preheat') {
+        phase.textContent = s('preheating');
+        big.innerHTML = num(A.cToU(ctx.ovenTemp)) + '<span>°</span>';
+        sub.textContent = s('target') + ' ' + A.deg(sel.temp);
+        ratio = (ctx.ovenTemp - c.startTemp) / Math.max(1, sel.temp - c.startTemp); cls = 'heat';
+      } else if (c.phase === 'cook') {
+        phase.textContent = c.total ? s('remaining') : s('cookingFor');
+        if (c.total) { big.textContent = A.mmss(c.total - c.elapsed); ratio = c.elapsed / c.total; }
+        else { big.textContent = A.mmss(c.elapsed); ratio = 1; cls = 'spin'; }
+        sub.textContent = c.total ? s('endsAt') + ' ' + A.clockText(new Date(A.now().getTime() + (c.total - c.elapsed) * 1000)) : '';
+      } else { big.textContent = A.mmss(0); ratio = 1; }
+      if (c.paused || ctx.door) { cls += ' paused'; phase.textContent = ctx.door ? s('doorOpen') : s('paused'); }
+      ratio = A.clamp(ratio, 0, 1);
+      ring.style.strokeDasharray = `${RC * ratio} ${RC}`;
+      const a = (ratio * 360 - 90) * Math.PI / 180;
+      dot.setAttribute('cx', (160 + RR * Math.cos(a)).toFixed(1));
+      dot.setAttribute('cy', (160 + RR * Math.sin(a)).toFixed(1));
+      el.classList.remove('dim', 'heat', 'spin', 'paused');
+      cls.split(' ').filter(Boolean).forEach((x) => el.classList.add(x));
+
+      // temperature
+      const heat = m.heat !== false;
+      el.classList.toggle('no-heat', !heat);
+      nowEl.innerHTML = `<small>${esc(s('current'))}</small>${A.deg(ctx.ovenTemp)}`;
+      tgt.innerHTML = heat ? `<small>${esc(s('target'))}</small>${A.deg(sel.temp)}` : `<small></small>${esc(s('noHeat'))}`;
+      bar.style.width = (heat ? A.clamp((ctx.ovenTemp - 20) / Math.max(1, sel.temp - 20), 0, 1) * 100 : 0) + '%';
+
+      // elements of this mode (+ light and water tank)
+      const r = E.relays();
+      el.classList.toggle('fan-on', !!r.fan);
+      const keys = (m.relays || []).concat(['lamp']);
+      const key = keys.join() + (m.steam ? '|w' : '');
+      if (key !== elemKey) {
+        elemKey = key;
+        elems.innerHTML = keys.map((k) => {
+          const kind = k === 'fan' || k === 'turnspit' ? 'air' : k === 'lamp' ? 'lamp' : k === 'steam' ? 'steam' : 'heat';
+          return `<i class="${kind}" data-k="${k}">${k === 'fan' ? MINI_FAN : k === 'steam' ? ico('drop') : k === 'lamp' ? ico('lamp') : '<b></b>'}${esc(t(RELAY_LABEL[k]) || k)}</i>`;
+        }).join('') + (m.steam ? `<i class="tank"><span class="tk"><em></em></span>${esc(s('water'))}</i>` : '');
+      }
+      A.$$('i[data-k]', elems).forEach((x) => x.classList.toggle('on', !!r[x.dataset.k]));
+      const tk = elems.querySelector('.tk em');
+      if (tk) { tk.style.height = ctx.water + '%'; tk.parentNode.classList.toggle('low', ctx.water < 20); }
+      const pk = c.paused ? 'r' : 'p';
+      if (pk !== pauseKey) { pauseKey = pk; pauseB.innerHTML = ico(c.paused ? 'play' : 'pause') + `<span>${esc(s(c.paused ? 'resume' : 'pause'))}</span>`; }
+    };
+    return {
+      el,
+      title: ctx.sel ? duo(ctx.sel.name) : '',
+      enter() { if (ctx.cook) ctx.cook.runNode = E.cur; draw(); },
+      tick(dt) { acc += dt; if (acc > 0.2) { acc = 0; draw(); } },
+      key(k) { if (k === 'enter') E.trigger('pause'); },
+    };
+  };
+
+  /* ================= confirm (dialog) ================= */
+  S.types.confirm = function (node) {
+    const p = node.params || {};
+    const el = div('', `<div class="cv-bg plain"></div><div class="cf-card${p.tone === 'ok' ? ' ok' : ''}">${p.icon ? img(p.icon, 'cf-img') : ''}
+      <div class="cf-text">${esc(t(p.text) || '?').replace(/\n/g, '<br>')}</div>
+      <div class="cf-btns"><button class="cf-b cf-no" data-tr="no">${esc(t(p.no) || s('cancel'))}</button><button class="cf-b cf-yes" data-tr="yes">${esc(t(p.yes) || s('ok'))}</button></div></div>`);
+    return {
+      el, bar: 'none',
+      key(k) {
+        if (k === 'enter') E.trigger('no');
+      },
+    };
+  };
+
+  S.types._unknown = function (node) {
+    return { el: div('scr-msg', `<div>${esc(node.type)}?</div>`) };
+  };
+  S.types._error = function (node, err) {
+    return { el: div('scr-msg', `<div>⚠<br><small>${esc(err.message)}</small></div>`) };
+  };
+
+  /* Back (‹, Esc): a value screen restores its old value first. */
+  S.back = function () {
+    if (E.view && E.view.back) E.view.back();
+    return E.trigger('back');
+  };
+})();

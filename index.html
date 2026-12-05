@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="MIX+ Bingo oven — full-colour touch display: interactive UI/UX simulator and flow editor">
+<meta name="theme-color" content="#050607">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bingo Display">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:,">
+<title>MIX+ Bingo · شبیه‌ساز نمایشگر لمسی فر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Vazirmatn:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Change ?v= on every release (css and all js), so a phone never mixes old and new cached files. -->
+<link rel="stylesheet" href="css/app.css?v=20261205a">
+</head>
+<body class="tab-sim">
+<header class="topbar">
+  <img class="brand-logo" src="assets/brand-logo.webp" alt="MIX+">
+  <span class="brand-sub">Bingo</span>
+  <nav class="tabs">
+    <button data-tab="sim" class="on">شبیه‌ساز</button>
+    <button data-tab="flow">فلو</button>
+    <button data-tab="assets">تصاویر</button>
+    <button data-tab="data">حالت‌ها</button>
+  </nav>
+  <div class="top-actions">
+    <button id="btnSound" class="icon" title="صدا">🔊</button>
+    <div class="menu-wrap">
+      <button id="btnMenu" class="icon" title="منو">⋯</button>
+      <div class="menu-pop" id="menuPop">
+        <button id="btnUndo">↶ برگشت تغییر <kbd>Ctrl+Z</kbd></button>
+        <button id="btnExport">⬇ ذخیره پروژه</button>
+        <label class="btn">⬆ باز کردن پروژه<input type="file" id="fileImport" accept=".js,.json,application/json,text/javascript" hidden></label>
+        <button id="btnReset" class="danger">بازنشانی به حالت اولیه</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="simPane">
+    <div id="knobMount"></div>
+
+    <button id="btnFull" class="icon full-btn" title="تمام‌صفحه (F)" aria-label="تمام‌صفحه"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button id="btnExitFull" class="icon full-btn" title="خروج از تمام‌صفحه" aria-label="خروج از تمام‌صفحه"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button id="drawerBtn" class="drawer-btn" title="وضعیت و راهنما"><span class="db-dot"></span><span id="drawerTemp">24°</span></button>
+    <aside class="drawer" id="drawer">
+      <div class="dr-sec">
+        <h3>وضعیت فر</h3>
+        <div class="oven-row"><div id="ovenTemp" class="oven-temp">24°C</div>
+          <div class="seg" id="speedSeg" title="سرعت زمان"><button data-s="1">×۱</button><button data-s="10">×۱۰</button><button data-s="60">×۶۰</button></div></div>
+        <div id="relays" class="relays"></div>
+      </div>
+      <div class="dr-sec">
+        <h3>شبیه‌سازی سخت‌افزار</h3>
+        <div class="hw-row"><span>درِ فر</span><button id="btnDoor" class="sm">باز کردن در</button></div>
+        <div class="hw-row"><span>مخزن آب <b id="waterTxt">80%</b></span><div class="water"><i id="waterLvl"></i></div>
+          <button id="btnWater" class="sm">پر کردن</button><button id="btnEmpty" class="sm">خالی</button></div>
+      </div>
+      <div class="dr-sec">
+        <h3>کنترل</h3>
+        <div class="keys">
+          <div><span>لمس / انتخاب</span><b>کلیک · <kbd>Enter</kbd></b></div>
+          <div><span>ورق زدن</span><b>کشیدن · چرخ ماوس · <kbd>←</kbd><kbd>→</kbd></b></div>
+          <div><span>بازگشت</span><b>دکمه‌ی ‹ · <kbd>Esc</kbd></b></div>
+          <div><span>چراغ</span><b><kbd>L</kbd></b></div>
+          <div><span>تمام‌صفحه</span><b><kbd>F</kbd> · دکمه‌ی گوشه‌ی پایین</b></div>
+          <div><span>قفل کودک</span><b>۳ ثانیه نگه‌داشتن روی صفحه</b></div>
+        </div>
+      </div>
+      <div class="dr-sec dr-row">
+        <div id="curNode" class="cur-node"></div>
+        <button id="btnRestart" class="sm">از اول</button>
+      </div>
+    </aside>
+  </section>
+
+  <section id="flowPane">
+    <div class="flow-toolbar">
+      <select id="newType"></select><button id="btnAddNode">+ صفحه</button>
+      <button id="btnFit">نمایش کل</button>
+      <span class="muted">فلو از راست به چپ · راهنما در پنل کناری</span>
+    </div>
+    <div class="flow-body">
+      <div id="graph"><div id="graphWorld"><svg id="graphEdges" width="6000" height="4000"></svg><div id="graphNodes"></div></div></div>
+      <aside id="inspector"></aside>
+    </div>
+  </section>
+
+  <section id="assetsPane" class="pane"></section>
+  <section id="dataPane" class="pane"></section>
+</main>
+
+<div id="appToast"></div>
+
+<script src="assets/ui/pictures.js?v=20261205a" onerror="void 0"></script>
+<script src="js/util.js?v=20261205a"></script>
+<script src="js/icons.js?v=20261205a"></script>
+<script src="js/project.js?v=20261205a"></script>
+<script src="project-data.js" onerror="void 0"></script>
+<script src="js/engine.js?v=20261205a"></script>
+<script src="js/screens.js?v=20261205a"></script>
+<script src="js/device.js?v=20261205a"></script>
+<script src="js/editor.js?v=20261205a"></script>
+<script src="js/main.js?v=20261205a"></script>
+</body>
+</html>

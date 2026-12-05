@@ -1,0 +1,5 @@
+# source pictures stay on this computer; transparent masters are in image-kit/cutout
+image-kit/originals/
+image-kit/new/*
+!image-kit/new/README.txt
+__pycache__/
