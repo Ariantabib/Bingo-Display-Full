@@ -54,18 +54,50 @@
        Lists inside the screen still scroll: they are scrolled by the display itself. */
     mount.addEventListener('touchstart', (e) => {
       if (e.cancelable && document.body.classList.contains('tab-sim') && !e.target.closest('.scroll')) e.preventDefault();
-      if (document.documentElement.classList.contains('kiosk')) D.goFull();
     }, { passive: false });
+    if (document.documentElement.classList.contains('kiosk')) initFull();
   };
 
-  /* Phone: the first touch asks the browser for real full screen (Android; iPhone keeps its bars). */
-  let askedFull = false;
+  /* ---------- phone: full screen ----------
+     The «تمام‌صفحه» button shows while the phone is sideways. Android / iPad: real full screen, kept while the phone
+     stays sideways and left as soon as it is held upright. iPhone browsers cannot do this for a page, so the button
+     explains «Add to Home Screen»: opened from its icon the display runs without any browser bars. */
+  const html = document.documentElement;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(html.requestFullscreen || html.webkitRequestFullscreen);
+  const standalone = () => !!(navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)));
+  const upright = () => innerHeight > innerWidth;
   D.goFull = function () {
-    if (askedFull) return;
-    askedFull = true;
-    const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (req) try { Promise.resolve(req.call(el, { navigationUI: 'hide' })).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* not allowed */ } }).catch(() => {}); } catch (e) { /* refused */ }
+    if (fsEl()) return;
+    const req = html.requestFullscreen || html.webkitRequestFullscreen;
+    try { Promise.resolve(req.call(html, { navigationUI: 'hide' })).catch(() => {}); } catch (e) { /* refused */ }
   };
+  D.leaveFull = function () {
+    if (!fsEl()) return;
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    try { Promise.resolve(ex.call(document)).catch(() => {}); } catch (e) { /* already out */ }
+  };
+  function initFull() {
+    const btn = document.getElementById('fsBtn'), sheet = document.getElementById('fsSheet');
+    if (!btn) return;
+    const sync = () => {
+      if (upright()) D.leaveFull(); // held upright: back to the normal page
+      html.classList.toggle('fs-on', !!fsEl() || standalone());
+      btn.hidden = standalone() || !!fsEl() || upright();
+    };
+    btn.addEventListener('click', () => {
+      if (canFull()) D.goFull();
+      else if (sheet) sheet.hidden = false;
+    });
+    if (sheet) {
+      sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.id === 'fsClose') sheet.hidden = true; });
+    }
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { sync(); setTimeout(D.resize, 60); }));
+    addEventListener('resize', sync);
+    addEventListener('orientationchange', () => setTimeout(sync, 250));
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => setTimeout(sync, 100));
+    sync();
+  }
 
   /* The browser-tab icon can be replaced in the «تصاویر» tab (key favicon). */
   let skinFav = '';

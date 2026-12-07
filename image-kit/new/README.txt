@@ -6,7 +6,7 @@
 کارت منوی اصلی (۴:۳)
   home_recipe.png   (دستور پخت، بدون نوشته)
 
-غذاهای جدید دستور پخت (همه ساخته شده‌اند جز rec_pasta و rec_quiche)
+غذاهای جدید دستور پخت (همه ساخته و نهایی شده‌اند)
   rec_barbari.png   (نان بربری)
   rec_baguette.png   (باگت)
   rec_croissant.png   (کروسان)

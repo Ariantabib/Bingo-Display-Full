@@ -99,7 +99,9 @@
   "rec_shrimp": "assets/ui/rec_shrimp.webp",
   "rec_tahchin": "assets/ui/rec_tahchin.webp",
   "rec_turkey": "assets/ui/rec_turkey.webp",
-  "rec_yazdi": "assets/ui/rec_yazdi.webp"
+  "rec_yazdi": "assets/ui/rec_yazdi.webp",
+  "rec_pasta": "assets/ui/rec_pasta.webp",
+  "rec_quiche": "assets/ui/rec_quiche.webp"
 };
 /* Pictures with a turning fan: two layers; centre (x, y) and size of the fan in % of the picture. */
 window.App.fans = {

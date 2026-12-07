@@ -3,7 +3,7 @@
 (function () {
   const A = (window.App = window.App || {});
   const E = (A.engine = { history: [], cur: null, view: null, mem: {}, enterAt: 0, idleFired: false });
-  const SETTINGS0 = { lang: 'fa', unit: 'c', volume: 'medium', bright: 90, clockOffset: 0 };
+  const SETTINGS0 = { lang: 'fa', unit: 'c', volume: 'medium', bright: 90, clockOffset: 0, hfmt: '24', face: 0 };
   const ctx = (E.ctx = Object.assign({}, SETTINGS0, {
     lamp: false, power: false, locked: false, door: false, water: 80,
     sel: null, cook: null, multi: { steps: [], editing: -1 }, ktSet: 10, ktimer: null,
@@ -166,7 +166,7 @@
       const max = +P.settings.favMax || 12;
       if (P.saved.length >= max) { E.toast(A.s('favFull')); return false; }
       let item;
-      if (c && c.steps) item = { id: 's' + Date.now(), group: 'saved', name: { fa: 'چند مرحله‌ای · ' + A.num(c.steps.length), en: 'Multi-step · ' + c.steps.length, tr: 'Çok adımlı · ' + c.steps.length }, mode: c.steps[0].mode, image: 'ic_steps', steps: A.clone(c.steps), temp: c.steps[0].temp, time: c.steps.reduce((a, x) => a + (+x.time || 0), 0) };
+      if (c && c.steps) item = { id: 's' + Date.now(), group: 'saved', name: { fa: 'چند مرحله‌ای · ' + A.num(c.steps.length), en: 'Multi-step · ' + c.steps.length + c.steps.length }, mode: c.steps[0].mode, image: 'ic_steps', steps: A.clone(c.steps), temp: c.steps[0].temp, time: c.steps.reduce((a, x) => a + (+x.time || 0), 0) };
       else {
         if (!ctx.sel) return false;
         const s = ctx.sel;

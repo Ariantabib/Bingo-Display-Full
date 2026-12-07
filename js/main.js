@@ -243,11 +243,13 @@
     const p = loadInitial();
     lastSnap = JSON.stringify(p);
     try { Object.assign(E.ctx, JSON.parse(localStorage.getItem(STORE + '-settings') || '{}')); } catch (e) { /* defaults */ }
+    if (E.ctx.lang !== 'fa' && E.ctx.lang !== 'en') E.ctx.lang = 'fa'; // Turkish was removed
+    E.ctx.hfmt = String(E.ctx.hfmt) === '12' ? '12' : '24';
     E.load(p, false);
     // device settings (language, unit, sound, brightness, clock) survive a reload, like on the real oven
     setInterval(() => {
       const c = E.ctx;
-      try { localStorage.setItem(STORE + '-settings', JSON.stringify({ lang: c.lang, unit: c.unit, volume: c.volume, bright: c.bright, clockOffset: c.clockOffset, water: c.water })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(STORE + '-settings', JSON.stringify({ lang: c.lang, unit: c.unit, volume: c.volume, bright: c.bright, clockOffset: c.clockOffset, water: c.water, hfmt: c.hfmt, face: c.face })); } catch (e) { /* private mode */ }
     }, 1500);
     let tab = 'sim';
     try { tab = localStorage.getItem(STORE + '-tab') || 'sim'; } catch (e) {}

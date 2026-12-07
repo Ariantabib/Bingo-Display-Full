@@ -134,7 +134,7 @@
   /* Buttons of the status bar: clear 3D pictures (power stays a glowing line icon). */
   const lampBtn = () => `<button class="bb lamp${ctx.lamp ? ' lit' : ''}" data-tr="lamp" aria-label="lamp">${img(ctx.lamp ? 'home_lamp_on' : 'home_lamp_off')}</button>`;
   const picBtn = (tr, key) => `<button class="bb" data-tr="${tr}" aria-label="${tr}">${img(key)}</button>`;
-  const clockCap = (mid) => { const d = A.now(); return `<div class="bar-clock${mid ? ' mid' : ''}"><i></i>${num(A.pad(d.getHours()))}<b>:</b>${num(A.pad(d.getMinutes()))}</div>`; };
+  const clockCap = (mid) => { const c = A.clockParts(A.now()); return `<div class="bar-clock${mid ? ' mid' : ''}">${num(c.h)}<b>:</b>${num(c.m)}${c.ap ? `<small>${c.ap}</small>` : ''}</div>`; };
   function renderBar() {
     const v = E.view;
     const mode = barMode(v);
@@ -143,7 +143,7 @@
     if (mode === 'home') {
       const chips = ktChip() + cookChip();
       html = `${clockCap()}<div class="bar-end">${chips}
-        ${lampBtn()}${picBtn('timer', 'ic_time')}${picBtn('lock', 'set_lock')}${picBtn('settings', 'home_settings')}
+        ${lampBtn()}${picBtn('timer', 'ic_time')}${picBtn('settings', 'home_settings')}
         <button class="bb pw" data-tr="power" aria-label="power">${ico('power')}</button></div>`;
     } else if (mode === 'sub') {
       const p = (v.node && v.node.params) || {};
@@ -191,7 +191,7 @@
     });
     const move = (e) => {
       if (!tp || tp.id !== e.pointerId) return;
-      if (Math.hypot(e.clientX - tp.x, e.clientY - tp.y) > (e.pointerType === 'touch' ? 12 : 8)) cancel();
+      if (Math.hypot(e.clientX - tp.x, e.clientY - tp.y) > (e.pointerType === 'touch' ? 18 : 10)) cancel();
     };
     const cancel = () => { if (!tp) return; tp.el.classList.remove('down'); clearTimeout(tp.rep); tp = null; };
     disp.addEventListener('pointermove', move);
@@ -260,52 +260,289 @@
     return { el, bar: 'none', tick(dt) { tt += dt; if (tt >= (+p.duration || 2.4)) fire(); }, key: fire };
   };
 
-  /* ================= standby (oven off, clock) ================= */
-  /* Clock face: 60 minute ticks around a glass disc, a light comet that follows the seconds. */
+  /* ================= standby (oven off): the screensaver clock =================
+     Left / right swipe on the clock (or a touch on its dots) changes between five clock faces; the choice is kept. */
   const SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
   const MOON = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/><path d="M17 3.5v3M15.5 5h3"/></svg>';
-  S.types.standby = function (node) {
-    const p = node.params || {};
+  const pt = (r, deg) => { const a = (deg * Math.PI) / 180; return [+(r * Math.sin(a)).toFixed(2), +(-r * Math.cos(a)).toFixed(2)]; };
+  const ln = (r0, r1, deg, cls) => { const [x1, y1] = pt(r0, deg), [x2, y2] = pt(r1, deg); return `<line class="${cls || ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; };
+  const dayParts = (d) => { // { wd, date, short, day } split from the long date text
+    const full = A.dateText(d), cut = full.search(/[،,]/);
+    const date = cut > 0 ? full.slice(cut + 1).trim() : '';
+    const fa = A.lang() === 'fa';
+    const day = fa ? A.g2j(d.getFullYear(), d.getMonth() + 1, d.getDate())[2] : d.getDate();
+    return { wd: cut > 0 ? full.slice(0, cut) : full, date, short: date.replace(/\s*\S+$/, ''), day: num(day) };
+  };
+  const FACES = [
+    { id: 'orbit', name: { fa: 'مدار نور', en: 'Orbit' } },
+    { id: 'classic', name: { fa: 'کلاسیک', en: 'Classic' } },
+    { id: 'flip', name: { fa: 'ورقی', en: 'Flip' } },
+    { id: 'rings', name: { fa: 'حلقه‌ها', en: 'Rings' } },
+    { id: 'sky', name: { fa: 'آسمان', en: 'Sky' } },
+  ];
+  const FACE = {};
+
+  /* 1 · Orbit: glass disc, 60 ticks that light up with the seconds, a comet of light around the edge. */
+  FACE.orbit = function () {
     let ticks = '';
+    for (let i = 0; i < 60; i++) ticks += ln(i % 5 ? 145 : 139, 156, i * 6, i % 5 ? '' : 'b');
+    const el = div('face f-orbit', `<div class="sd-trail"></div><svg class="sd-ring" viewBox="-170 -170 340 340"><circle class="sd-orbit" r="164"/><g class="sd-ticks">${ticks}</g>
+      <g class="sd-hand"><circle class="sd-dot" cx="0" cy="-164" r="5"/></g></svg><div class="sd-face"><div class="sb-time"></div><div class="sd-sub"></div></div>`);
+    const T = el.querySelector('.sb-time'), sub = el.querySelector('.sd-sub'), hand = el.querySelector('.sd-hand'), trail = el.querySelector('.sd-trail'), lines = A.$$('.sd-ticks line', el);
+    let key = '', last = -1;
+    return {
+      el,
+      draw(d, sec) {
+        hand.setAttribute('transform', `rotate(${(sec * 6).toFixed(2)})`);
+        trail.style.setProperty('--a', (sec * 6).toFixed(2) + 'deg');
+        const si = Math.floor(sec);
+        if (si !== last) { last = si; lines.forEach((l, i) => l.classList.toggle('on', i <= si)); }
+        const c = A.clockParts(d), k = c.h + c.m + c.ap + d.getDate() + A.lang();
+        if (k === key) return;
+        key = k;
+        T.innerHTML = `${num(c.h)}<b>:</b>${num(c.m)}`;
+        const dp = dayParts(d);
+        sub.textContent = c.ap ? c.ap + '  ·  ' + dp.short : dp.short;
+      },
+    };
+  };
+
+  /* 2 · Classic: a watch dial with numerals, luminous hands and a sweeping second hand. */
+  FACE.classic = function () {
+    let marks = '';
     for (let i = 0; i < 60; i++) {
-      const a = i * 6 * Math.PI / 180, big = i % 5 === 0, r0 = big ? 139 : 145, r1 = 156;
-      ticks += `<line class="${big ? 'b' : ''}" x1="${(r0 * Math.sin(a)).toFixed(1)}" y1="${(-r0 * Math.cos(a)).toFixed(1)}" x2="${(r1 * Math.sin(a)).toFixed(1)}" y2="${(-r1 * Math.cos(a)).toFixed(1)}"/>`;
+      if (i % 15 === 0) continue;
+      marks += i % 5 ? ln(148, 155, i * 6, 'mn') : ln(137, 155, i * 6, 'hr');
     }
+    const nums = [12, 3, 6, 9].map((n, i) => { const [x, y] = pt(119, i * 90); return `<text x="${x}" y="${y}" class="nm">${num(n)}</text>`; }).join('');
+    const el = div('face f-classic', `<svg viewBox="-178 -178 356 356">
+      <defs><radialGradient id="clDial" cx="40%" cy="28%" r="80%"><stop offset="0" stop-color="#1f3533"/><stop offset=".55" stop-color="#0b1514"/><stop offset="1" stop-color="#030707"/></radialGradient>
+        <linearGradient id="clBezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".5" stop-color="#7ffff3" stop-opacity=".12"/><stop offset="1" stop-color="#ffffff" stop-opacity=".3"/></linearGradient>
+        <linearGradient id="clGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="clHand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd9d8"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".5" stop-color="#9aa8a7"/><stop offset="1" stop-color="#e9f0ef"/></linearGradient></defs>
+      <circle r="174" class="cl-out"/><circle r="166" fill="url(#clDial)" stroke="url(#clBezel)" stroke-width="2.5"/>
+      <circle r="112" class="cl-chap"/><g class="cl-marks">${marks}</g><g class="cl-q">${ln(143, 156, 0, 'q')}${ln(143, 156, 90, 'q')}${ln(143, 156, 180, 'q')}${ln(143, 156, 270, 'q')}</g>${nums.replace(/<text/g, '<text dy=".35em"')}
+      <image href="${A.asset('logo')}" x="-34" y="-74" width="68" height="26" class="cl-logo"/>
+      <g class="cl-win"><rect x="-26" y="46" width="52" height="28" rx="7"/><text x="0" y="60" dy=".36em" class="cl-day"></text></g>
+      <g class="cl-h"><path d="M-6 16 L-4 -70 L0 -82 L4 -70 L6 16 Z" fill="url(#clHand)"/><path d="M-1.6 -18 L-1.6 -68 L0 -73 L1.6 -68 L1.6 -18 Z" class="lume"/></g>
+      <g class="cl-m"><path d="M-4.6 18 L-2.8 -124 L0 -136 L2.8 -124 L4.6 18 Z" fill="url(#clHand)"/><path d="M-1.2 -24 L-1.2 -120 L0 -126 L1.2 -120 L1.2 -24 Z" class="lume"/></g>
+      <g class="cl-s"><line x1="0" y1="30" x2="0" y2="-150" class="sl"/><circle cy="30" r="5" class="sw"/><circle cy="-150" r="2.6" class="st"/></g>
+      <circle r="8" class="cap"/><circle r="3.2" class="cap2"/><path d="M-150 -40 A158 158 0 0 1 150 -40 Q0 -10 -150 -40 Z" class="cl-gloss"/></svg>`);
+    const hH = el.querySelector('.cl-h'), mH = el.querySelector('.cl-m'), sH = el.querySelector('.cl-s'), dayEl = el.querySelector('.cl-day');
+    let dk = '';
+    return {
+      el,
+      draw(d, sec) {
+        const m = d.getMinutes() + sec / 60, h = (d.getHours() % 12) + m / 60;
+        hH.setAttribute('transform', `rotate(${(h * 30).toFixed(2)})`);
+        mH.setAttribute('transform', `rotate(${(m * 6).toFixed(2)})`);
+        sH.setAttribute('transform', `rotate(${(sec * 6).toFixed(2)})`);
+        const k = dayParts(d).day;
+        if (k !== dk) { dk = k; dayEl.textContent = k; }
+      },
+    };
+  };
+
+  /* 3 · Flip: two split-flap cards (hours, minutes) that fold over when the time changes. */
+  FACE.flip = function () {
+    const card = (k) => `<div class="fl-card" data-k="${k}"><div class="fl-half up"><span></span></div><div class="fl-half dn"><span></span></div>
+      <div class="fl-flap up"><span></span></div><div class="fl-flap dn"><span></span></div><i class="fl-pin l"></i><i class="fl-pin r"></i></div>`;
+    const el = div('face f-flip', `<div class="fl-row">${card('h')}<div class="fl-sep"><i></i><i></i></div>${card('m')}</div>
+      <div class="fl-meta"><span class="fl-ap"></span><span class="fl-date"></span></div><div class="fl-sec"><i></i></div>`);
+    const cards = A.$$('.fl-card', el).map((c) => ({ c, v: null, sp: A.$$('span', c), tm: 0 }));
+    const ap = el.querySelector('.fl-ap'), dateEl = el.querySelector('.fl-date'), secBar = el.querySelector('.fl-sec i');
+    const setCard = (o, v) => {
+      if (o.v === v) return;
+      const [up, dn, fu, fd] = o.sp;
+      if (o.v == null || !el.classList.contains('on')) { up.textContent = dn.textContent = fu.textContent = fd.textContent = v; o.v = v; return; }
+      fu.textContent = o.v; dn.textContent = o.v; // old value: falling top flap and the lower half until the flap lands
+      up.textContent = v; fd.textContent = v;
+      o.c.classList.remove('go'); void o.c.offsetWidth; o.c.classList.add('go');
+      clearTimeout(o.tm);
+      o.tm = setTimeout(() => { dn.textContent = v; o.c.classList.remove('go'); }, 640);
+      o.v = v;
+    };
+    let mk = '';
+    return {
+      el,
+      draw(d, sec) {
+        const c = A.clockParts(d);
+        setCard(cards[0], num(c.h));
+        setCard(cards[1], num(c.m));
+        secBar.style.transform = `scaleX(${(sec / 60).toFixed(4)})`;
+        const dp = dayParts(d), k = c.ap + dp.date;
+        if (k !== mk) { mk = k; ap.textContent = c.ap; ap.hidden = !c.ap; dateEl.textContent = dp.wd + '  ·  ' + dp.short; }
+      },
+      reset() { cards.forEach((o) => (o.v = null)); },
+    };
+  };
+
+  /* 4 · Rings: hours (amber), minutes (ice blue) and seconds (mint) as three glowing arcs. */
+  FACE.rings = function () {
+    const ring = (r, w, cls) => `<g class="rg ${cls}"><circle r="${r}" class="tr" stroke-width="${w}"/><circle r="${r}" class="vl" stroke-width="${w}" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/>
+      <circle r="${w / 2 - 1.5}" class="tip" cx="0" cy="${-r}"/></g>`;
+    let ticks = '';
+    for (let i = 0; i < 12; i++) ticks += ln(i % 3 ? 82 : 78, 88, i * 30, i % 3 ? '' : 'b');
+    const el = div('face f-rings', `<svg viewBox="-178 -178 356 356">${ring(160, 13, 's')}${ring(134, 15, 'm')}${ring(106, 17, 'h')}<g class="rg-t">${ticks}</g></svg>
+      <div class="rg-mid"><div class="rg-time"></div><div class="rg-sub"></div></div>`);
+    const R = ['s', 'm', 'h'].map((k) => ({ v: el.querySelector(`.rg.${k} .vl`), tip: el.querySelector(`.rg.${k} .tip`) }));
+    const T = el.querySelector('.rg-time'), sub = el.querySelector('.rg-sub');
+    const set = (o, f) => { o.v.setAttribute('stroke-dasharray', `${(f * 100).toFixed(3)} 100`); o.tip.setAttribute('transform', `rotate(${(f * 360).toFixed(2)})`); };
+    let key = '';
+    return {
+      el,
+      draw(d, sec) {
+        const m = d.getMinutes() + sec / 60, h = (d.getHours() % 12) + m / 60;
+        set(R[0], sec / 60); set(R[1], m / 60); set(R[2], h / 12);
+        const c = A.clockParts(d), k = c.h + c.m + c.ap + d.getDate() + A.lang();
+        if (k === key) return;
+        key = k;
+        T.innerHTML = `${num(c.h)}<b>:</b>${num(c.m)}`;
+        const dp = dayParts(d);
+        sub.textContent = c.ap ? c.ap + '  ·  ' + dp.short : dp.wd;
+      },
+    };
+  };
+
+  /* 5 · Sky: the sun (or the moon at night) travels over the horizon; the sky colour follows the hour. */
+  FACE.sky = function () {
+    let seed = 3;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const stars = Array.from({ length: 22 }, () => { const a = rnd() * 180, r = 30 + rnd() * 112, [x, y] = pt(r, a - 90); return `<circle cx="${x}" cy="${(y + 40).toFixed(1)}" r="${(0.6 + rnd() * 1.2).toFixed(1)}" style="--w:${(rnd() * 4).toFixed(1)}s"/>`; }).join('');
+    const el = div('face f-sky', `<svg viewBox="-178 -132 356 200">
+      <defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#fff7d6"/><stop offset=".45" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff9a3d"/></radialGradient>
+        <radialGradient id="moonG" cx="35%" cy="35%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcc3ff"/></radialGradient>
+        <radialGradient id="haloG"><stop offset="0" class="h1"/><stop offset="1" class="h2" stop-opacity="0"/></radialGradient>
+        <clipPath id="skyC"><path d="M-150 40 A150 150 0 0 1 150 40 Z"/></clipPath></defs>
+      <path d="M-150 40 A150 150 0 0 1 150 40 Z" fill="url(#skyG)" class="sky"/><g class="stars" clip-path="url(#skyC)">${stars}</g>
+      <path d="M-150 40 A150 150 0 0 1 150 40" class="trk" pathLength="100"/><path d="M-150 40 A150 150 0 0 1 150 40" class="prg" pathLength="100" stroke-dasharray="0 100"/>
+      <line x1="-172" y1="40" x2="172" y2="40" class="hz"/><circle cx="-150" cy="40" r="3.5" class="end"/><circle cx="150" cy="40" r="3.5" class="end"/>
+      <g class="body"><circle r="34" fill="url(#haloG)"/><g class="sun"><circle r="14" fill="url(#sunG)"/></g>
+        <g class="moon"><path d="M6 -13 A14 14 0 1 0 6 13 A10.5 10.5 0 1 1 6 -13 Z" fill="url(#moonG)"/></g></g></svg>
+      <div class="sk-ends"><span class="a"></span><span class="b"></span></div><div class="sk-time"></div><div class="sk-sub"></div>`);
+    const body = el.querySelector('.body'), prg = el.querySelector('.prg'), T = el.querySelector('.sk-time'), sub = el.querySelector('.sk-sub');
+    const endA = el.querySelector('.sk-ends .a'), endB = el.querySelector('.sk-ends .b');
+    let key = '';
+    return {
+      el,
+      draw(d, sec) {
+        const hr = d.getHours() + d.getMinutes() / 60 + sec / 3600, day = hr >= 6 && hr < 18;
+        const f = day ? (hr - 6) / 12 : ((hr - 18 + 24) % 24) / 12;
+        const x = -150 * Math.cos(f * Math.PI), y = 40 - 150 * Math.sin(f * Math.PI);
+        body.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+        prg.setAttribute('stroke-dasharray', `${(f * 100).toFixed(3)} 100`);
+        const ph = !day ? 'night' : hr < 8 ? 'dawn' : hr >= 16.5 ? 'dusk' : 'noon';
+        if (!el.classList.contains(ph)) { el.classList.remove('night', 'dawn', 'dusk', 'noon'); el.classList.add(ph); }
+        const c = A.clockParts(d), k = c.h + c.m + c.ap + day + A.lang() + d.getDate();
+        if (k === key) return;
+        key = k;
+        T.innerHTML = `${num(c.h)}<b>:</b>${num(c.m)}${c.ap ? `<small>${c.ap}</small>` : ''}`;
+        const at = (h) => A.clockText(new Date(2000, 0, 1, h, 0));
+        endA.textContent = (day ? s('sunrise') : s('sunset')) + ' ' + at(day ? 6 : 18);
+        endB.textContent = (day ? s('sunset') : s('sunrise')) + ' ' + at(day ? 18 : 6);
+        sub.textContent = dayParts(d).short;
+      },
+    };
+  };
+
+  S.types.standby = function () {
     let seed = 7;
     const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
     const dust = Array.from({ length: 18 }, () => `<i style="left:${(rnd() * 100).toFixed(1)}%;--s:${(1.5 + rnd() * 2.5).toFixed(1)}px;--d:${(14 + rnd() * 16).toFixed(1)}s;--w:${(-rnd() * 30).toFixed(1)}s;--x:${((rnd() - 0.5) * 60).toFixed(0)}px"></i>`).join('');
+    const faces = FACES.map((f) => FACE[f.id]());
+    const n = faces.length;
     const el = div('', `<div class="sb-bg" style="background-image:url('${A.asset('home_bg')}')"></div><div class="sb-shade"></div>
       <div class="sb-orb o1"></div><div class="sb-orb o2"></div><div class="sb-orb o3"></div><div class="sb-dust">${dust}</div>
-      <div class="sb-dial"><div class="sd-trail"></div><svg class="sd-ring" viewBox="-170 -170 340 340"><circle class="sd-orbit" r="164"/><g class="sd-ticks">${ticks}</g>
-        <g class="sd-hand"><circle class="sd-dot" cx="0" cy="-164" r="5"/></g></svg>
-        <div class="sd-face"><div class="sb-time"></div><div class="sd-sub"></div></div></div>
+      <div class="sb-stage"><div class="sb-faces"></div><div class="sb-fname"></div><div class="sb-dots">${FACES.map((f, i) => `<i data-i="${i}"></i>`).join('')}</div></div>
       <div class="sb-info">
-        <div class="sb-top"><img class="sb-logo" src="${A.asset('logo')}" alt="MIX+">
-          <button class="sb-chip sb-timer" data-tr="timer" aria-label="timer">${img('ic_time')}</button>
-          <button class="sb-chip sb-lamp" data-tr="lamp" aria-label="lamp"><img alt="" draggable="false"></button></div>
+        <img class="sb-logo" src="${A.asset('logo')}" alt="MIX+" draggable="false">
         <div class="sb-greet"><span class="gi"></span><span class="gt"></span></div>
         <div class="sb-wday"></div><div class="sb-date"></div>
         <div class="sb-line"></div>
         <div class="sb-stat"></div>
         <div class="sb-acts">
+          <button class="sb-chip sb-timer" data-tr="timer" aria-label="timer">${img('ic_time')}</button>
           <button class="sb-power" data-tr="power" aria-label="power"><span class="pw-ic"><span class="sb-ring"></span><span class="sb-ring r2"></span>${ico('power')}</span><span class="pw-t">${esc(s('turnOn'))}</span></button>
+          <button class="sb-chip sb-lamp" data-tr="lamp" aria-label="lamp"><img alt="" draggable="false"></button>
         </div>
       </div>`);
     const q = (c) => el.querySelector(c);
-    const T = q('.sb-time'), sub = q('.sd-sub'), wday = q('.sb-wday'), date = q('.sb-date'), greet = q('.sb-greet'), stat = q('.sb-stat');
-    const lamp = q('.sb-lamp'), lampImg = lamp.querySelector('img'), hand = q('.sd-hand'), trail = q('.sd-trail'), lines = A.$$('.sd-ticks line', el);
-    let acc = 1, key = '', statKey = '', lastSec = -1;
+    const box = q('.sb-faces'), stage = q('.sb-stage'), fname = q('.sb-fname'), dots = A.$$('.sb-dots i', el);
+    faces.forEach((f) => box.appendChild(f.el));
+    const wday = q('.sb-wday'), date = q('.sb-date'), greet = q('.sb-greet'), stat = q('.sb-stat');
+    const lamp = q('.sb-lamp'), lampImg = lamp.querySelector('img');
+    let cur = A.clamp(Math.round(+ctx.face) || 0, 0, n - 1), prev = -1, prevUntil = 0, nameT = 0;
+    faces[cur].el.classList.add('on');
+    dots[cur].classList.add('on');
+
+    const showName = () => {
+      fname.textContent = t(FACES[cur].name);
+      fname.classList.remove('show'); void fname.offsetWidth; fname.classList.add('show');
+      clearTimeout(nameT);
+      nameT = setTimeout(() => fname.classList.remove('show'), 1500);
+    };
+    /* sign +1: the new face comes in from the end side (right in left-to-right) */
+    const show = (i, sign) => {
+      i = ((i % n) + n) % n;
+      const old = faces[cur];
+      if (i === cur) { old.el.style.transform = old.el.style.opacity = ''; return; }
+      const nw = faces[i];
+      old.el.style.setProperty('--fx', -sign * 90 + 'px');
+      old.el.style.transform = old.el.style.opacity = '';
+      old.el.classList.remove('on');
+      nw.el.style.transition = 'none';
+      nw.el.style.setProperty('--fx', sign * 90 + 'px');
+      void nw.el.offsetWidth;
+      nw.el.style.transition = '';
+      if (nw.reset) nw.reset();
+      nw.el.classList.add('on');
+      prev = cur; prevUntil = performance.now() + 700;
+      cur = i;
+      ctx.face = i;
+      dots.forEach((x, j) => x.classList.toggle('on', j === i));
+      A.sound.tick();
+      showName();
+      sweep();
+    };
+    const dirS = () => (rtl() ? -1 : 1);
+    let sd = null;
+    stage.addEventListener('pointerdown', (e) => {
+      if (sd || !e.isPrimary || (e.button !== undefined && e.button > 0)) return;
+      sd = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false, dot: e.target.closest('.sb-dots i') };
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* optional */ }
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!sd || sd.id !== e.pointerId) return;
+      const sc = (A.device && A.device.scale) || 1, dx = (e.clientX - sd.x) / sc;
+      if (!sd.moved && Math.abs(dx) > (e.pointerType === 'touch' ? 10 : 6)) { sd.moved = true; faces[cur].el.style.transition = 'none'; }
+      if (sd.moved) {
+        const f = faces[cur].el;
+        f.style.transform = `translateX(${(dx * 0.55).toFixed(1)}px) scale(${(1 - Math.min(0.1, Math.abs(dx) / 1600)).toFixed(3)})`;
+        f.style.opacity = (1 - Math.min(0.65, Math.abs(dx) / 320)).toFixed(3);
+      }
+    });
+    const end = (e, cancelled) => {
+      if (!sd || sd.id !== e.pointerId) return;
+      const g = sd, sc = (A.device && A.device.scale) || 1, dx = (e.clientX - g.x) / sc, fast = Math.abs(dx) / Math.max(1, performance.now() - g.t) > 0.35;
+      sd = null;
+      faces[cur].el.style.transition = '';
+      if (g.moved && !cancelled && (Math.abs(dx) > 70 || (Math.abs(dx) > 24 && fast))) { const sg = dx < 0 ? 1 : -1; show(cur + sg * dirS(), sg); }
+      else if (!g.moved && g.dot && !cancelled) { const i = +g.dot.dataset.i; if (i !== cur) show(i, (i > cur ? 1 : -1) * dirS()); }
+      else { faces[cur].el.style.transform = faces[cur].el.style.opacity = ''; }
+    };
+    stage.addEventListener('pointerup', (e) => end(e, false));
+    stage.addEventListener('pointercancel', (e) => end(e, true));
+
     const greeting = (h) => (h >= 5 && h < 12 ? ['gMorning', SUN] : h < 15 && h >= 12 ? ['gNoon', SUN] : h >= 15 && h < 19 ? ['gEvening', SUN] : ['gNight', MOON]);
+    let key = '', statKey = '';
     const draw = () => {
-      const d = A.now(), h = d.getHours();
-      const tk = num(A.pad(h)) + '<b>:</b>' + num(A.pad(d.getMinutes()));
+      const d = A.now(), h = d.getHours(), dp = dayParts(d);
+      const tk = dp.wd + dp.date + h;
       if (tk !== key) {
         key = tk;
-        T.innerHTML = tk;
-        const full = A.dateText(d), cut = full.search(/[،,]/);
-        wday.textContent = cut > 0 ? full.slice(0, cut) : full;
-        date.textContent = cut > 0 ? full.slice(cut + 1).trim() : '';
-        sub.textContent = cut > 0 ? full.slice(cut + 1).trim().replace(/\s*\S+$/, '') : '';
+        wday.textContent = dp.wd;
+        date.textContent = dp.date;
         const [g, icon] = greeting(h);
         greet.querySelector('.gt').textContent = s(g);
         greet.querySelector('.gi').innerHTML = icon;
@@ -313,23 +550,28 @@
       }
       const hot = ctx.ovenTemp > 50;
       const st = (hot ? `<span class="hot">${ico('hot')}${esc(s('ovenHot'))}<b>${A.deg(ctx.ovenTemp)}</b></span>` : `<span>${ico('power')}${esc(s('ovenOff'))}</span>`) +
-        (ctx.ktimer ? `<span class="kt">${ico('timer')}${esc(s('kTimer'))}<b>${A.mmss(ctx.ktimer.left)}</b></span>` : '') +
-        (ctx.lamp ? `<span class="lp">${ico('lamp')}${esc(s('lightOn'))}</span>` : '');
+        (ctx.ktimer ? `<span class="kt">${ico('timer')}${esc(s('kTimer'))}<b>${A.mmss(ctx.ktimer.left)}</b></span>` : '');
       if (st !== statKey) { statKey = st; stat.innerHTML = st; }
       lamp.classList.toggle('lit', ctx.lamp);
       el.classList.toggle('kt-on', !!ctx.ktimer);
       const ls = A.asset(ctx.lamp ? 'home_lamp_on' : 'home_lamp_off');
       if (lampImg.getAttribute('src') !== ls) lampImg.src = ls;
     };
-    const sweep = () => { // every frame: the comet and the lit ticks follow the seconds
-      const d = A.now(), sec = d.getSeconds() + d.getMilliseconds() / 1000, deg = sec * 6;
-      hand.setAttribute('transform', `rotate(${deg.toFixed(2)})`);
-      trail.style.setProperty('--a', deg.toFixed(2) + 'deg');
-      const si = Math.floor(sec);
-      if (si !== lastSec) { lastSec = si; lines.forEach((l, i) => l.classList.toggle('on', i <= si)); }
+    const sweep = () => { // every frame: only the face on screen (and the one leaving) moves
+      const d = A.now(), sec = d.getSeconds() + d.getMilliseconds() / 1000;
+      faces[cur].draw(d, sec);
+      if (prev >= 0) { if (performance.now() < prevUntil) faces[prev].draw(d, sec); else prev = -1; }
     };
+    let acc = 1;
     draw(); sweep();
-    return { el, bar: 'none', tick(dt) { sweep(); acc += dt; if (acc > 0.25) { acc = 0; draw(); } }, key(k) { if (k === 'enter') E.trigger('power'); } };
+    return {
+      el, bar: 'none',
+      tick(dt) { sweep(); acc += dt; if (acc > 0.25) { acc = 0; draw(); } },
+      key(k) {
+        if (k === 'enter') E.trigger('power');
+        else if (k === 'left' || k === 'right') { const sg = k === 'right' ? 1 : -1; show(cur + sg * dirS(), sg); }
+      },
+    };
   };
 
   /* ================= menus ================= */
@@ -360,7 +602,8 @@
   /* Right-hand value of a settings row. */
   function itemValue(it) {
     switch (it.sub) {
-      case 'lang': return { fa: 'فارسی', en: 'English', tr: 'Türkçe' }[ctx.lang];
+      case 'lang': return { fa: 'فارسی', en: 'English' }[ctx.lang];
+      case 'hfmt': return A.h12() ? s('h12') : s('h24');
       case 'clock': return A.clockText(A.now());
       case 'date': return A.dateText(A.now()).replace(/^[^،,]+[،,]\s*/, '');
       case 'bright': return A.num(ctx.bright) + '%';
@@ -406,16 +649,16 @@
     let focus = enterDir === 'back' || enterDir === 'none' ? E.mem[E.cur] || 0 : 0;
     if (focus >= n) focus = 0;
     let current = focus, target = focus, active = -1, frame = 0, prevT = 0, drag = null, lastSound = focus;
-    const cardW = sq ? 236 : 344, cardH = sq ? 236 : 258;
+    const cardW = sq ? 252 : 392, cardH = sq ? 252 : 294;
     el.style.setProperty('--cw', cardW + 'px');
     el.style.setProperty('--ch', cardH + 'px');
     const dirS = () => (rtl() ? -1 : 1);
     function render() {
       const sel = wrapI(Math.round(current));
-      const spread = sq ? 210 : 178;
+      const spread = sq ? 222 : 206;
       cards.forEach((c, i) => {
         const d = n > 1 ? dist(current, i) : 0, a = Math.abs(d), sg = Math.sign(d);
-        const x = dirS() * sg * (Math.min(a, 1) * spread + Math.max(0, a - 1) * (sq ? 120 : 76));
+        const x = dirS() * sg * (Math.min(a, 1) * spread + Math.max(0, a - 1) * (sq ? 120 : 80));
         const sc = Math.max(0.6, 1 - a * (sq ? 0.2 : 0.13));
         // flat cards (no rotation): side cards are only smaller and darker, never distorted
         c.style.transform = `translate(-50%,-50%) translateX(${x.toFixed(1)}px) scale(${sc.toFixed(3)})`;
@@ -527,13 +770,13 @@
   /* ---- grid: touch tiles (recipes, defrost, favourites). Scrolls up/down when there are many.
      params.categories = [{ id, label }]: a row of filter chips (programs carry cat). ---- */
   LAYOUTS.grid = function (node, p, items) {
-    const cats = Array.isArray(p.categories) && p.categories.length ? [{ id: '', label: { fa: 'همه', en: 'All', tr: 'Tümü' } }].concat(p.categories) : null;
+    const cats = Array.isArray(p.categories) && p.categories.length ? [{ id: '', label: { fa: 'همه', en: 'All' } }].concat(p.categories) : null;
     const cols = +p.cols || (items.length <= 3 ? items.length : items.length <= 8 ? Math.ceil(items.length / 2) : 4);
     const count = (id) => items.filter((it) => !id || it.cat === id).length;
     const tilesHtml = `<div class="grid-wrap"><div class="tiles" style="--cols:${cols}">${items.map((it, i) =>
       `<button class="tile" data-act="pick" data-i="${i}" style="--i:${i}"><span class="tl-pic"><span class="cv-glow"></span>${pic(it.icon)}</span><span class="tl-name">${esc(t(it.label))}</span><span class="tl-desc">${esc(it.meta || (it.desc ? t(it.desc) : ''))}</span></button>`).join('')}</div></div>`;
     const el = div(cats ? 'has-cats' : '', '<div class="cv-bg plain"></div>' + (cats ? `<div class="cats scroll">${cats.filter((c) => !c.id || count(c.id)).map((c) =>
-      `<button class="cat" data-act="cat" data-c="${esc(c.id)}">${esc(t(c.label))}<small>${num(count(c.id))}</small></button>`).join('')}</div>` : '') + tilesHtml);
+      `<button class="cat" data-act="cat" data-c="${esc(c.id)}">${esc(t(c.label))}</button>`).join('')}</div>` : '') + tilesHtml);
     const wrap = el.querySelector('.grid-wrap');
     const tiles = A.$$('.tile', el);
     const memCat = E.cur + ':cat';
@@ -960,9 +1203,9 @@
   /* ================= running: cooking dashboard ================= */
   const RR = 136, RC = 2 * Math.PI * RR;
   const RELAY_LABEL = {
-    top: { fa: 'بالا', en: 'Top', tr: 'Üst' }, bottom: { fa: 'پایین', en: 'Bottom', tr: 'Alt' }, grill: { fa: 'گریل', en: 'Grill', tr: 'Izgara' },
-    ring: { fa: 'حلقوی', en: 'Ring', tr: 'Halka' }, fan: { fa: 'فن', en: 'Fan', tr: 'Fan' }, turnspit: { fa: 'سیخ', en: 'Spit', tr: 'Şiş' },
-    steam: { fa: 'بخار', en: 'Steam', tr: 'Buhar' }, lamp: { fa: 'چراغ', en: 'Light', tr: 'Lamba' },
+    top: { fa: 'بالا', en: 'Top' }, bottom: { fa: 'پایین', en: 'Bottom' }, grill: { fa: 'گریل', en: 'Grill' },
+    ring: { fa: 'حلقوی', en: 'Ring' }, fan: { fa: 'فن', en: 'Fan' }, turnspit: { fa: 'سیخ', en: 'Spit' },
+    steam: { fa: 'بخار', en: 'Steam' }, lamp: { fa: 'چراغ', en: 'Light' },
   };
   S.RELAY_LABEL = RELAY_LABEL;
   S.types.running = function () {
